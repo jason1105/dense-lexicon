@@ -1,0 +1,263 @@
+{
+  "date": "2026-11-30",
+  "words": [
+    {
+      "id": "dependency-injection",
+      "term": "Dependency Injection",
+      "termZh": "依赖注入",
+      "hook": "别自己 new，把依赖从外面递进来。",
+      "definition": "对象不自己创建所需的协作对象，而由外部装配器在构造或设置时把实现注入进来。这样业务代码只依赖抽象，配置与使用分离，便于替换实现和单独测试。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "架构",
+          "测试",
+          "接口设计"
+        ],
+        "cognitive": [
+          "依赖方向",
+          "边界思维"
+        ],
+        "scenario": [
+          "设计评审",
+          "代码评审"
+        ],
+        "level": [
+          "模式"
+        ]
+      },
+      "background": "2000 年代初，Java 企业开发被重量级 J2EE 容器束缚，组件常常在代码里直接 new 或经 JNDI 查找，难以替换实现，也难以单测。PicoContainer、Spring 等轻量容器改由装配器把实现注入组件。2004 年 1 月，Martin Fowler 认为“控制反转”过于宽泛，在与倡导者讨论后把这种做法命名为 Dependency Injection。",
+      "problem": "如果组件自己决定协作对象如何创建、从哪里查找，就会和具体实现绑死，无法在不同部署中更换插件，也很难在测试里换成替身。核心问题是：如何在不改组件源码的前提下把插件装配进应用，并让配置与使用分开。",
+      "actors": [
+        "Martin Fowler：2004 年撰文，将这种装配方式命名为 Dependency Injection",
+        "Rod Johnson：在 J2EE 著作与 Spring 中推动轻量 IoC 容器，后参与主导 JSR-330",
+        "Bob Lee：Google Guice 作者之一，与 Rod Johnson 共同担任 JSR-330 规范负责人",
+        "PicoContainer：早期轻量容器，Fowler 文中用来说明构造器注入"
+      ],
+      "evolution": [
+        "2002：Rod Johnson 出版《Expert One-on-One J2EE Design and Development》，倡导轻量容器与控制反转",
+        "2004-01：Fowler 发表文章，把这种装配方式更具体地命名为 Dependency Injection",
+        "2004-03：Spring Framework 1.0 发布，以 IoC 容器把依赖注入带进主流 Java 开发",
+        "2009-10：JSR-330 正式发布，用 javax.inject 的 @Inject 等注解统一跨框架写法"
+      ],
+      "compresses": [
+        "配置与使用分离",
+        "依赖抽象，不依赖具体类",
+        "构造器、设值、接口三种注入",
+        "便于替换实现和单独测试",
+        "和服务定位器是同一问题的两种解法"
+      ],
+      "scene": "写报告组件的查询服务时，不要在类里直接 new 数据源或报表渲染器，而把仓储接口通过构造器注入：生产环境装配现场库实现，单测里注入内存假数据。B/S 转 C/S 时，同一套业务服务也可以注入面向嵌入式 JCEF 壳或本地服务的不同适配。",
+      "misconception": "以为依赖注入就是必须用 Spring，或把容器当万能工厂到处 getBean。依赖注入是“由外部传入依赖”的设计方式，用手写装配也能做。滥用字段注入，或在业务代码里查找容器，会重新把配置和使用权搅在一起。",
+      "relations": {
+        "related": [
+          {
+            "term": "Hexagonal Architecture",
+            "termZh": "六边形架构",
+            "note": "端口上的适配器，正是被注入进来的依赖"
+          },
+          {
+            "term": "Liskov Substitution Principle",
+            "termZh": "里氏替换原则",
+            "note": "注入的实现必须能替换所依赖的抽象"
+          },
+          {
+            "term": "Inversion of Control",
+            "termZh": "控制反转",
+            "note": "依赖注入是控制反转在装配依赖上的具体形式"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Service Locator",
+            "termZh": "服务定位器",
+            "note": "由组件主动查找依赖，而不是由外部注入"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Fowler: Inversion of Control Containers and the Dependency Injection pattern (2004)",
+          "url": "https://martinfowler.com/articles/injection.html"
+        },
+        {
+          "title": "JSR 330: Dependency Injection for Java (Final Release, 2009)",
+          "url": "https://jcp.org/en/jsr/detail?id=330"
+        }
+      ]
+    },
+    {
+      "id": "cache-aside",
+      "term": "Cache-Aside",
+      "termZh": "旁路缓存",
+      "hook": "先查缓存，没有再回源，写完就让缓存失效。",
+      "definition": "应用自己管理缓存：读时先查缓存，未命中再读数据源并写入缓存；写时先更新数据源，再使对应缓存项失效，下次读取再回填。缓存本身不提供读穿或写穿时，用这套应用逻辑实现按需加载。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "数据库理论"
+        ],
+        "engineering": [
+          "性能",
+          "数据访问"
+        ],
+        "cognitive": [
+          "权衡思维",
+          "隐性成本"
+        ],
+        "scenario": [
+          "性能排查",
+          "设计评审"
+        ],
+        "level": [
+          "模式"
+        ]
+      },
+      "background": "应用把热点数据放进缓存以降低延迟、减轻数据库压力，但缓存与数据源容易不一致。2003 年，Brad Fitzpatrick 为 LiveJournal 开发的 memcached 把读写交给应用：未命中就回源再放入缓存。2007 年，Oracle Coherence 3.3 文档已把这种做法称为 cache-aside，并与 read-through、write-through 对照。2014 年，微软《Cloud Design Patterns》把它写成云设计模式。",
+      "problem": "重复读取同一份相对稳定的数据时，每次都打到数据库会又慢又贵。缓存能加速，但必须有策略：未命中时回源填充，数据变更后避免长期读到过期值，同时处理好并发回源和容量驱逐。",
+      "actors": [
+        "Brad Fitzpatrick：2003 年为 LiveJournal 开发 memcached，推动应用侧按需填充缓存",
+        "Oracle Coherence：在 3.3 文档中把 cache-aside 与 read-through、write-through 对照",
+        "Microsoft patterns & practices：2014 年将 Cache-Aside 收入《Cloud Design Patterns》"
+      ],
+      "evolution": [
+        "2003：Fitzpatrick 发布 memcached，应用先查缓存、未命中再回源写入成为常见做法",
+        "2007：Oracle Coherence 3.3 文档明确讨论 cache-aside，并指出集群下并发回源的代价",
+        "2014：微软《Cloud Design Patterns》将 Cache-Aside 列为云设计模式，给出写法与权衡"
+      ],
+      "compresses": [
+        "读：查缓存 → 回源 → 回填",
+        "写：先更数据源，再失效缓存",
+        "按需加载，不必预知全部热点",
+        "不保证与数据源强一致",
+        "过期时间和容量驱逐都要调"
+      ],
+      "scene": "报告组件里，同一交易日的汇总指标会被多人反复打开。查询服务可先读 Redis 或本地缓存，没有再查库并回填，并设合理过期时间。调度重算或数据修正后，先写库再删除对应键，避免图表一直显示旧汇总。多实例各持一份本地缓存会不一致，现场多客户端更适合共享缓存。",
+      "misconception": "以为往缓存里写数据就算用了旁路缓存，或认为缓存会与数据库自动保持一致。旁路缓存由应用负责填充和失效；只改缓存不改数据源，或写库后忘记失效，都会让人读到错数据。它也不是写穿：写穿会在同一次写里同时更新数据源和缓存。",
+      "relations": {
+        "related": [
+          {
+            "term": "Read-Through Caching",
+            "termZh": "读穿缓存",
+            "note": "未命中时由缓存自身回源，应用只与缓存打交道"
+          },
+          {
+            "term": "Observability",
+            "termZh": "可观测性",
+            "note": "要能看到命中率、回源量和过期是否合理"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Write-Through Caching",
+            "termZh": "写穿缓存",
+            "note": "写入时同时更新缓存和数据源，读时可立刻看到新值"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Oracle Coherence 3.3 User Guide: Read-Through, Write-Through, Refresh-Ahead and Write-Behind Caching",
+          "url": "https://docs.oracle.com/cd/E14447_01/coh.330/coh33ug/readthroughwritethrough.htm"
+        },
+        {
+          "title": "Cache-Aside Pattern — Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ]
+    },
+    {
+      "id": "threat-modeling",
+      "term": "Threat Modeling",
+      "termZh": "威胁建模",
+      "hook": "上线前先问：谁会怎么攻破这个设计？",
+      "definition": "在设计阶段系统性地审视架构，找出可能被利用的威胁并决定如何缓解。常见做法是画出数据流和信任边界，再用 STRIDE 等分类（欺骗、篡改、抵赖、信息泄露、拒绝服务、权限提升）逐项检查。",
+      "tags": {
+        "discipline": [
+          "信息安全"
+        ],
+        "engineering": [
+          "安全",
+          "风险分析"
+        ],
+        "cognitive": [
+          "对抗性思维",
+          "风险预判"
+        ],
+        "scenario": [
+          "安全评审",
+          "设计评审"
+        ],
+        "level": [
+          "方法"
+        ]
+      },
+      "background": "1990 年代末，软件安全仍多在实现之后靠发现漏洞来补。1999 年 4 月 1 日，Loren Kohnfelder 与 Praerit Garg 在微软内部刊物发表《The Threats to Our Products》，提出 STRIDE，让产品组在设计阶段就能按类别找出威胁。此后它进入微软安全开发生命周期，并随着 2006 年公开文章和后来的专著，成为行业常用方法。",
+      "problem": "实现阶段才发现的安全缺陷，往往源于设计：信任边界不清、鉴权不完整、数据流未保护。等到上线后再补，成本高，也不容易改架构。需要一种在设计时就能系统找出“会出什么问题”的方法。",
+      "actors": [
+        "Loren Kohnfelder、Praerit Garg：1999 年在微软提出 STRIDE 威胁分类",
+        "Microsoft SDL：把威胁建模作为设计阶段的固定环节",
+        "Adam Shostack：参与公开 STRIDE 方法，并在 2014 年著作中系统整理实践",
+        "Shawn Hernan、Scott Lambert、Tomasz Ostwald：2006 年与 Shostack 合写 MSDN 介绍文章"
+      ],
+      "evolution": [
+        "1999-04：Kohnfelder 与 Garg 发表《The Threats to Our Products》，提出 STRIDE 分类",
+        "2004：Swiderski 与 Snyder 出版《Threat Modeling》，把微软实践写成书",
+        "2006-11：Hernan 等人在 MSDN Magazine 发表文章，结合数据流图用 STRIDE 找设计缺陷",
+        "2014：Shostack 出版《Threat Modeling: Designing for Security》，系统整理这一方法"
+      ],
+      "compresses": [
+        "设计阶段找威胁，而不是上线后再补",
+        "先画数据流和信任边界",
+        "STRIDE 用来提示会出什么问题",
+        "目标是决定缓解措施并纳入设计",
+        "方法不止一种，STRIDE 不是唯一答案"
+      ],
+      "scene": "给现场性能监控或报告组件做设计评审时，画出客户端 Java 壳、本地服务、嵌入式浏览器和现场数据源之间的数据流，标出信任边界。再按 STRIDE 问：壳会不会被假服务欺骗、报告查询会不会被篡改、日志能不能抵赖、现场数据会不会泄露。先决定鉴权、校验和隔离，再写代码。",
+      "misconception": "以为威胁建模就是填一份 STRIDE 检查表，或可以完全代替代码审查和渗透测试。它解决的是设计层问题，实现漏洞仍要靠测试和审查来发现。也不是只有安全专家才能做：设计者自己画数据流、问“会出什么问题”，就是在做威胁建模。",
+      "relations": {
+        "related": [
+          {
+            "term": "Defense in Depth",
+            "termZh": "纵深防御",
+            "note": "建模找出的威胁，要用多层控制来缓解"
+          },
+          {
+            "term": "Principle of Least Privilege",
+            "termZh": "最小权限原则",
+            "note": "缩小信任边界里的权限，减少提权面"
+          },
+          {
+            "term": "Red Teaming",
+            "termZh": "红队",
+            "note": "用对抗演练验证模型里假设的攻击是否真能发生"
+          },
+          {
+            "term": "Pre-mortem",
+            "termZh": "事前验尸",
+            "note": "同样在事前系统设想失败，但更聚焦决策与运行风险"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Bolt-On Security",
+            "termZh": "事后补安全",
+            "note": "设计完成甚至上线后，才开始考虑威胁"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Kohnfelder and Garg: The Threats to Our Products (1999), copy hosted by Shostack",
+          "url": "https://shostack.org/resources/early-threat-modeling"
+        },
+        {
+          "title": "Hernan, Lambert, Ostwald, Shostack: Uncover Security Design Flaws Using The STRIDE Approach (MSDN Magazine, 2006)",
+          "url": "https://learn.microsoft.com/en-us/archive/msdn-magazine/2006/november/uncover-security-design-flaws-using-the-stride-approach"
+        }
+      ]
+    }
+  ]
+}
