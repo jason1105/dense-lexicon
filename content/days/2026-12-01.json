@@ -1,0 +1,263 @@
+{
+  "date": "2026-12-01",
+  "words": [
+    {
+      "id": "exponential-backoff",
+      "term": "Exponential Backoff",
+      "termZh": "指数退避",
+      "hook": "失败后再等，而且每次把等待时间加倍。",
+      "definition": "在失败后按指数增长间隔再试：第 n 次重试前等待约 base×2^n（通常设上限）。这样既给对方恢复的时间，又避免大量客户端同时重试、把已承压的服务再次打垮。再加上随机抖动，还能打散齐步到来的重试尖峰。",
+      "tags": {
+        "discipline": [
+          "分布式系统"
+        ],
+        "engineering": [
+          "可靠性",
+          "性能"
+        ],
+        "cognitive": [
+          "失败隔离",
+          "反馈闭环"
+        ],
+        "scenario": [
+          "线上排障",
+          "消息消费",
+          "系统集成"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "1970 年代，以太网要在无中心控制的共享信道上处理冲突：若冲突后所有站点立刻重发，会再次撞车。1976 年，施乐帕洛阿尔托研究中心的 Metcalfe 与 Boggs 在论文中提出二进制指数退避——每次冲突后，随机等待区间的均值加倍。后来 TCP 超时重传与云 API 客户端沿用这一思路；2015 年 AWS 的 Brooker 指出，纯指数退避仍会同步，需要加抖动。",
+      "problem": "调用失败后立即重试，或许多客户端用相同的固定间隔重试，会在故障点叠加重试风暴，把刚要恢复的服务再次压垮。需要一种随失败次数拉长等待、并能打散同步尖峰的重试策略。",
+      "actors": [
+        "Robert Metcalfe、David Boggs：1976 年在以太网论文中提出并命名 Binary Exponential Backoff",
+        "Xerox PARC：该以太网实验与论文的研究机构",
+        "IETF：RFC 6298 规定 TCP 超时后必须将 RTO 加倍",
+        "Marc Brooker（AWS）：2015 年撰文指出指数退避仍会同步，需加抖动"
+      ],
+      "evolution": [
+        "1976：Metcalfe 与 Boggs 在 CACM 发表以太网论文，提出并命名 Binary Exponential Backoff",
+        "2011-06：RFC 6298 规定 TCP 重传超时后必须将 RTO 加倍",
+        "2015-03：Brooker 在 AWS 架构博客指出纯指数退避仍会同步，应加抖动",
+        "此后：主流云 SDK 把“指数退避 + 抖动”作为默认重试策略"
+      ],
+      "compresses": [
+        "失败后等待时间按指数递增",
+        "给对方恢复的时间，避免重试风暴",
+        "通常设等待上限和重试次数上限",
+        "加随机抖动以打散同步尖峰",
+        "源自以太网冲突后的二进制指数退避"
+      ],
+      "scene": "报告组件调用现场服务或消费消息失败时，不要用固定间隔立刻重试。用带上限的指数退避并加随机抖动，同时限制次数或总时限。B/S 转 C/S 后，客户端壳里的补拉和会话恢复也应如此，以免故障恢复瞬间把服务再次打满。",
+      "misconception": "以为加上指数退避就一定能避免重试风暴。若大量客户端在同一时刻失败，等待时间仍然对齐，尖峰只是被推迟。没有抖动、没有次数上限，退避本身也会同步放大负载。",
+      "relations": {
+        "related": [
+          {
+            "term": "Thundering Herd",
+            "termZh": "惊群效应",
+            "note": "同步重试会叠加成惊群"
+          },
+          {
+            "term": "Backpressure",
+            "termZh": "背压",
+            "note": "退避是在降低重试速率，与背压互补"
+          },
+          {
+            "term": "Circuit Breaker",
+            "termZh": "熔断器",
+            "note": "持续失败时应停止重试并熔断"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Immediate Retry",
+            "termZh": "立即重试",
+            "note": "失败后零等待立刻再打，最易叠成风暴"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Metcalfe and Boggs: Ethernet: Distributed Packet Switching for Local Computer Networks (CACM, 1976)",
+          "url": "https://dl.acm.org/doi/10.1145/360248.360253"
+        },
+        {
+          "title": "Marc Brooker: Exponential Backoff and Jitter (AWS Architecture Blog, 2015)",
+          "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/"
+        },
+        {
+          "title": "Paxson et al.: RFC 6298 Computing TCP's Retransmission Timer (2011)",
+          "url": "https://www.rfc-editor.org/rfc/rfc6298.html"
+        }
+      ]
+    },
+    {
+      "id": "page-object-model",
+      "term": "Page Object Model",
+      "termZh": "页面对象模型",
+      "hook": "测试只谈页面能做什么，别直接抓定位器。",
+      "definition": "把页面或页面上有意义的一块封装成对象，向外提供业务动作和可读取的状态，而把定位器、点击和等待等 UI 细节藏在内部。测试只调用这些接口来编排场景并做断言，界面改动时主要改页面对象，而不必改每一条测试。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "测试"
+        ],
+        "cognitive": [
+          "边界思维"
+        ],
+        "scenario": [
+          "测试策略",
+          "CI 排障"
+        ],
+        "level": [
+          "模式"
+        ]
+      },
+      "background": "2000 年代中后期，Selenium 等工具让浏览器自动化测试普及，但测试脚本常常直接操作 HTML 定位器，界面一改，大量用例一起碎。Selenium 项目在早期 wiki 和官方文档中整理出 Page Object 模式：用对象表达页面向测试提供的服务。2013 年 9 月，Martin Fowler 撰文把这一模式说清楚，并主张页面对象负责访问状态，断言留在测试里。",
+      "problem": "UI 自动化测试若直接操作定位器和点击细节，定位策略或布局一变，同样的修复就要在许多用例里重复进行。测试变得脆弱、难读，也难以表达用户真正完成的操作。",
+      "actors": [
+        "Selenium 项目：在早期 wiki 与官方文档中把 Page Object Model 列为推荐实践",
+        "Martin Fowler：2013 年撰文系统阐述页面对象的封装边界与断言职责"
+      ],
+      "evolution": [
+        "2000s 中后期：Selenium 等浏览器自动化普及，测试脚本常直接操作定位器",
+        "2010 年前后：Selenium 项目 wiki 整理 Page Objects，用对象封装页面服务",
+        "2013-09-10：Fowler 发表 Page Object，明确封装 UI、由测试做断言",
+        "此后：该模式写入 Selenium 官方文档，并被 Playwright 等继续采用"
+      ],
+      "compresses": [
+        "用对象封装页面向测试提供的服务",
+        "定位器和等待细节集中在一处修改",
+        "测试编排场景并做断言，不操作控件",
+        "按用户能理解的区块建模，而非按 URL",
+        "导航操作常返回新的页面对象"
+      ],
+      "scene": "给报告组件的 Web 界面或 JCEF 嵌入页写 Playwright 端到端测试时，不要在用例里到处查找按钮和表格。为登录页、报表查询页各建页面对象，测试只调用“查询某日报告”这类动作并在测试里断言结果；选择器变了只改一处。",
+      "misconception": "以为必须每个网址对应一个庞大的页面类，把所有元素和断言都塞进去。Fowler 指出应按用户能理解的区块建模，而且断言应留在测试中；页面对象过胖、与用例逻辑缠在一起，反而更难维护。",
+      "relations": {
+        "related": [
+          {
+            "term": "Flaky Test",
+            "termZh": "不稳定测试",
+            "note": "定位和等待细节集中后更易治理闪烁"
+          },
+          {
+            "term": "Test Pyramid",
+            "termZh": "测试金字塔",
+            "note": "页面对象主要用于塔上层的 UI 测试"
+          },
+          {
+            "term": "Characterization Test",
+            "termZh": "表征测试",
+            "note": "都为改动提供保护网，但作用对象不同"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Inline Locators",
+            "termZh": "内联定位器",
+            "note": "测试里到处写选择器，界面一改就全碎"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Martin Fowler: Page Object (2013)",
+          "url": "https://martinfowler.com/bliki/PageObject.html"
+        },
+        {
+          "title": "Selenium: Page object models",
+          "url": "https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/"
+        }
+      ]
+    },
+    {
+      "id": "theory-of-constraints",
+      "term": "Theory of Constraints",
+      "termZh": "约束理论",
+      "hook": "系统的产出，被最窄的那一处卡住。",
+      "definition": "任何系统的整体表现都受制于极少数约束（瓶颈）。改进应先识别约束，尽量用足它，让其他环节服从它，再考虑扩容或解除约束；约束转移后重新开始，避免用局部效率损害整体产出。",
+      "tags": {
+        "discipline": [
+          "决策科学"
+        ],
+        "engineering": [
+          "研发管理",
+          "性能"
+        ],
+        "cognitive": [
+          "系统思维",
+          "权衡思维"
+        ],
+        "scenario": [
+          "战略规划",
+          "性能排查",
+          "设计评审"
+        ],
+        "level": [
+          "方法"
+        ]
+      },
+      "background": "1980 年代，许多工厂用局部效率指标让每台机器都开足马力，在制品堆积，真正限制出货的瓶颈却被忽视。以色列物理学家 Eliyahu Goldratt 与 Jeff Cox 在 1984 年出版小说《The Goal》，用瓶颈、有效产出和在制品说明：整体表现取决于约束。随后他把这套思想系统化为约束理论，并写出识别、挖尽、服从、提升约束的五步聚焦法。",
+      "problem": "团队常同时改进许多环节，或把非瓶颈的局部效率当成成果。这些努力占用资源，却抬不高系统的整体产出，有时还增加库存和等待。需要一套办法，把改进集中在真正限制目标达成的约束上。",
+      "actors": [
+        "Eliyahu M. Goldratt：提出约束理论与五步聚焦法，并与 Jeff Cox 合著《The Goal》",
+        "Jeff Cox：共同撰写《The Goal》，把约束思想写成管理小说",
+        "North River Press：1984 年出版《The Goal》，并发布五步聚焦法文本"
+      ],
+      "evolution": [
+        "1984：Goldratt 与 Cox 出版《The Goal》，用瓶颈与有效产出说明系统取决于约束",
+        "1990：Goldratt 出版《What is this thing called Theory of Constraints》，阐述五步聚焦法",
+        "此后：该方法从制造业进入研发管理，用来找交付、测试或运行中的真正瓶颈"
+      ],
+      "compresses": [
+        "系统产出由极少数约束决定",
+        "先识别并挖尽约束，再考虑扩容",
+        "非约束环节必须服从约束的节奏",
+        "约束被打破后要重新识别，防止惯性",
+        "局部效率不等于整体更快"
+      ],
+      "scene": "报告组件出报告慢，不要先让所有查询都加缓存、所有页面都做前端优化。先测量是数据库、渲染还是导出卡住整条链路，把改进对准那一处，其他步骤配合它的节奏。团队排期同样如此：若评审或现场验收是瓶颈，加人写代码也抬不高交付。",
+      "misconception": "以为找到瓶颈后，让所有环节都达到同样的高利用率就算成功。非约束环节开得越满，往往只是堆在制品。约束理论强调：非瓶颈应服从瓶颈，局部忙碌不等于系统更快。",
+      "relations": {
+        "related": [
+          {
+            "term": "Little's Law",
+            "termZh": "利特尔法则",
+            "note": "在制品、产出率与停留时间的数量关系"
+          },
+          {
+            "term": "Amdahl's Law",
+            "termZh": "阿姆达尔定律",
+            "note": "都指出整体加速受最受限部分主导"
+          },
+          {
+            "term": "Brooks's Law",
+            "termZh": "布鲁克斯定律",
+            "note": "往非约束处加人，往往不能让项目更快"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Local Optimization",
+            "termZh": "局部优化",
+            "note": "各环节独自追求效率，不顾整体产出"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Goldratt and Cox: The Goal: Excellence in Manufacturing (North River Press, 1984)",
+          "url": "https://archive.org/details/goalexcellencein0000jeff"
+        },
+        {
+          "title": "Eliyahu M. Goldratt: The Five Focusing Steps of the Theory of Constraints",
+          "url": "https://northriverpress.com/wp-content/uploads/2018/01/Free-download-5FS.pdf"
+        }
+      ]
+    }
+  ]
+}
