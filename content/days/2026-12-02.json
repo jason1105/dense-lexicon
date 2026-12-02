@@ -1,0 +1,274 @@
+{
+  "date": "2026-12-02",
+  "words": [
+    {
+      "id": "trunk-based-development",
+      "term": "Trunk-Based Development",
+      "termZh": "主干开发",
+      "hook": "别开长寿分支，每天把小改动合回主干。",
+      "definition": "一种源代码分支策略：团队在同一条主干（trunk/main）上协作，把工作拆成小批次，至少每天把变更合入主干，并靠自动化测试保持主干始终可发布。短命分支可以用来做代码评审，但不作为长期隔离的功能线；未完成的功能用功能开关或抽象分支来隐藏。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "持续交付",
+          "研发管理"
+        ],
+        "cognitive": [
+          "渐进思维",
+          "风险控制"
+        ],
+        "scenario": [
+          "战略规划",
+          "代码评审"
+        ],
+        "level": [
+          "实践"
+        ]
+      },
+      "background": "1990 年代中期起，一些团队就在单一主干上持续集成，而不是用长期功能分支。后来 GitFlow 等模型流行，长时间隔离开发再大合并的做法变多，冲突和集中稳定期也随之而来。2010 年，Humble 与 Farley 在《Continuous Delivery》中主张在 mainline 上频繁提交。Paul Hammant 等人随后把这一做法系统整理为 Trunk-Based Development；DORA 的调研也把它列为持续交付的关键能力。",
+      "problem": "长期功能分支让开发者彼此隔离，合并时冲突集中、缺陷晚发现，还常靠代码冻结或专门的集成阶段来稳定。持续集成要求团队至少每天向主干提交，需要一种能提高集成频率、又不必把半成品直接暴露给用户的分支方式。",
+      "actors": [
+        "Paul Hammant、Steve Smith：整理并维护 Trunk-Based Development 站点与书籍",
+        "Jez Humble、David Farley：2010 年在《Continuous Delivery》中主张向 mainline 频繁集成",
+        "DORA：通过调研把主干开发列为与交付绩效相关的关键能力"
+      ],
+      "evolution": [
+        "1990s 中期：一些团队已在单一主干上协作，避免长期开发分支",
+        "2010：Humble 与 Farley 出版《Continuous Delivery》，主张至少每天向 mainline 提交",
+        "2016-2017：DORA 调研表明，分支少、至少每天合入主干、不做代码冻结的团队绩效更高",
+        "2017：Hammant 与 Smith 将实践整理为 TrunkBasedDevelopment.com 及配套书籍"
+      ],
+      "compresses": [
+        "所有人向同一条主干频繁合入",
+        "至少每天集成，避免长期功能分支",
+        "短命分支只用于评审，不以周计存活",
+        "未完成功能用开关或抽象分支隐藏",
+        "主干始终保持可发布"
+      ],
+      "scene": "报告组件或 B/S 转 C/S 的改造不要为每个现场特性开一条活几周的分支。把改动拆小，当天合入 main，用功能开关先关掉未完成的导出或新壳页面；需要大替换时用抽象分支，而不是等整段迁移结束再做一次大合并。",
+      "misconception": "以为只要走了 Pull Request 就是主干开发。若功能分支活很多天甚至几周，评审通过后再一次性合入，本质仍是长期分支，集成风险只是被推迟了。主干开发看的是合入主干的频率和批次大小，不是有没有 PR。",
+      "relations": {
+        "related": [
+          {
+            "term": "Continuous Integration",
+            "termZh": "持续集成",
+            "note": "主干开发是持续集成的前提之一"
+          },
+          {
+            "term": "Feature Toggle",
+            "termZh": "功能开关",
+            "note": "用来在主干上隐藏尚未完成的功能"
+          },
+          {
+            "term": "Parallel Change",
+            "termZh": "并行变更",
+            "note": "大改时可在主干上同时保留新旧路径"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Long-Lived Feature Branch",
+            "termZh": "长期功能分支",
+            "note": "长期隔离后再大合并，正是主干开发要避免的"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Paul Hammant and Steve Smith: Trunk-Based Development",
+          "url": "https://trunkbaseddevelopment.com/"
+        },
+        {
+          "title": "DORA: Trunk-based development capability",
+          "url": "https://dora.dev/capabilities/trunk-based-development/"
+        },
+        {
+          "title": "Humble and Farley: Continuous Delivery (Addison-Wesley, 2010)",
+          "url": "https://www.informit.com/store/continuous-delivery-reliable-software-releases-through-9780321601919"
+        }
+      ]
+    },
+    {
+      "id": "virtual-threads",
+      "term": "Virtual Threads",
+      "termZh": "虚拟线程",
+      "hook": "请求还是一条线程，只是不再绑死在操作系统线程上。",
+      "definition": "虚拟线程是由 JVM 调度的轻量级 java.lang.Thread，不与某条操作系统线程长期绑定。它在计算时才占用载体（platform thread），在 JDK 阻塞 I/O 上会自动卸载，让少量操作系统线程承载大量并发任务。这样可以继续用清晰的“每个请求一条线程”写法，而不必先改成异步回调或响应式流水线来换取吞吐。",
+      "tags": {
+        "discipline": [
+          "并发计算",
+          "软件工程"
+        ],
+        "engineering": [
+          "性能",
+          "架构"
+        ],
+        "cognitive": [
+          "权衡思维"
+        ],
+        "scenario": [
+          "性能排查",
+          "设计评审"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "近三十年来，Java 服务端普遍用“每个请求一条线程”处理并发，模型简单、也好调试。但平台线程一一对应操作系统线程，数量上不去，线程池也只是避免创建开销，并不能突破这个上限。为了吃满硬件，一些项目改用回调或响应式风格，把一次请求拆成许多阶段，调试却变难。Oracle 在 OpenJDK 发起 Project Loom，要用用户态轻量线程保住同步写法，同时提高吞吐。",
+      "problem": "平台线程昂贵且稀缺，线程池会在负载上升前先耗尽。若改用异步或响应式风格来共享少量线程，又要拆散顺序逻辑，堆栈、调试器和剖析器都不再对应一次完整请求。需要一种既便宜又丰富、仍兼容 Thread API 的线程实现。",
+      "actors": [
+        "Ron Pressler：提议并领导 OpenJDK Project Loom，与 Alan Bateman 共同撰写虚拟线程 JEP",
+        "Alan Bateman：JEP 444 负责人，与 Pressler 共同设计并交付虚拟线程",
+        "Oracle / OpenJDK：在 JDK 19、20 预览，并于 JDK 21 正式发布虚拟线程"
+      ],
+      "evolution": [
+        "2017-10：Ron Pressler 提议设立 OpenJDK Project Loom，探索用户态轻量线程（当时称 fiber）",
+        "2022-09：JEP 425 在 JDK 19 以预览特性引入虚拟线程",
+        "2023-03：JEP 436 在 JDK 20 第二次预览",
+        "2023-09：JEP 444 将虚拟线程作为正式特性随 JDK 21 发布"
+      ],
+      "compresses": [
+        "JVM 调度的轻量线程，不绑死操作系统线程",
+        "阻塞 I/O 时卸载，让出载体线程",
+        "适合每个请求一条线程的同步写法",
+        "按任务创建即可，不必池化虚拟线程",
+        "synchronized 或本地代码可能钉住载体"
+      ],
+      "scene": "报告组件要同时拉多份现场数据或导出大报表时，不必先把调用改成回调链。在 JDK 21 上用虚拟线程执行器，每个请求或每份远程调用一条虚拟线程，同步写 JDBC 和 HTTP。注意不要在 synchronized 里做阻塞 I/O，以免把载体线程钉住。",
+      "misconception": "以为虚拟线程是更快的平台线程，或者可以像线程池那样先建一堆再用。它的优势是数量和阻塞时的代价，不是单次计算更快；JEP 明确建议按任务创建、不要池化。它也不能自动加速纯 CPU 密集任务。",
+      "relations": {
+        "related": [
+          {
+            "term": "Little's Law",
+            "termZh": "利特尔法则",
+            "note": "JEP 用它说明吞吐、并发与延迟的关系"
+          },
+          {
+            "term": "Event Loop",
+            "termZh": "事件循环",
+            "note": "另一种用少量线程承载大量等待的模型"
+          },
+          {
+            "term": "Backpressure",
+            "termZh": "背压",
+            "note": "并发上去后仍要控制在途请求，避免打满下游"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Platform Thread",
+            "termZh": "平台线程",
+            "note": "一一包装操作系统线程，数量受限且更重"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "JEP 444: Virtual Threads (OpenJDK, JDK 21)",
+          "url": "https://openjdk.org/jeps/444"
+        },
+        {
+          "title": "JEP 425: Virtual Threads (Preview, JDK 19)",
+          "url": "https://openjdk.org/jeps/425"
+        },
+        {
+          "title": "Ron Pressler: CFV: New Project: Loom (OpenJDK announce, 2017)",
+          "url": "https://mail.openjdk.org/archives/list/announce@openjdk.org/message/QU6FQUFM2CYK3LCRO7NCEAI6H4HJGB6N/"
+        }
+      ]
+    },
+    {
+      "id": "postel-s-law",
+      "term": "Postel's Law",
+      "termZh": "波斯特尔定律",
+      "hook": "自己发送要严格，接收别人的可以宽松一些。",
+      "definition": "也称稳健性原则：实现协议时，发送要尽量遵守规范、保守；接收时则对对方可理解的差异宽松一些，以提高互操作。它源自 TCP 设计，后来被推广到各类接口。但宽松接收若变成悄悄接受错误并永久迁就，会让缺陷固化、规范失效，因此需要持续修正规范与实现，而不是无限容忍。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "分布式系统"
+        ],
+        "engineering": [
+          "接口设计",
+          "系统集成"
+        ],
+        "cognitive": [
+          "权衡思维",
+          "隐性成本"
+        ],
+        "scenario": [
+          "系统集成",
+          "接口设计"
+        ],
+        "level": [
+          "原则"
+        ]
+      },
+      "background": "1970 年代末到 1980 年代初，要把多家独立实现的协议互连起来，规范却常有含糊之处。1980 年 1 月，Jon Postel 在 RFC 761（DoD 标准 TCP）中写下稳健性原则：对自己做的事保守，对接受的内容宽松。1981 年的 RFC 793 沿用了这一表述；1989 年 RFC 1122 把它写成对主机实现的一般要求。此后它常被称作 Postel's Law，也从网络协议延伸到 API 与数据格式。",
+      "problem": "不同团队按同一份并不完备的规范各自实现时，对字段、容错和默认值的理解会不一致，稍微严格就无法互通。需要一条指导原则，让实现既容易互连，又不把错误格式当成长期标准。",
+      "actors": [
+        "Jon Postel：在 RFC 761 与 RFC 793 中提出并表述稳健性原则，后称波斯特尔定律",
+        "Robert Braden：1989 年作为 RFC 1122 编辑，把该原则写入互联网主机要求",
+        "Martin Thomson、David Schinazi：2023 年在 RFC 9413 中检讨过度宽容，主张主动维护协议",
+        "IAB：将稳健性原则及其限度记录为互联网架构经验"
+      ],
+      "evolution": [
+        "1980-01：Postel 在 RFC 761 第 2.10 节提出稳健性原则",
+        "1981-09：RFC 793 在正式 TCP 规范中沿用同一表述",
+        "1989-10：RFC 1122 把它概括为“接收宽松、发送保守”，作为主机要求",
+        "2023-06：RFC 9413 指出沉默接受错误输入会损害长期互操作，要求主动维护"
+      ],
+      "compresses": [
+        "发送保守，接收宽松，以提高互操作",
+        "源自 TCP，后成为互联网实现的一般原则",
+        "宽松是为了互通，不是永久迁就错误",
+        "发现差异后应回修规范与实现",
+        "安全相关输入仍必须校验，不能照单全收"
+      ],
+      "scene": "报告组件对接现场或第三方接口时，对方向你多给了未知字段，可以忽略并继续解析；你自己生成的请求和导出文件则严格按约定输出。不要为迁就错误枚举写下悄悄改写的逻辑还不反馈；把差异记下来，推动约定更新，并拒绝明显非法或有安全风险的输入。",
+      "misconception": "以为接收端越宽容越好，对任何畸形输入都猜测意图并静默处理。RFC 9413 指出，这种做法会让有缺陷的发送方永远不改，规范逐渐失效，安全校验也会被绕过。宽松只适用于可理解的差异和扩展，不适用于该拒绝的错误。",
+      "relations": {
+        "related": [
+          {
+            "term": "Parallel Change",
+            "termZh": "并行变更",
+            "note": "双方都要能读懂过渡期的新旧格式"
+          },
+          {
+            "term": "Hyrum's Law",
+            "termZh": "海勒姆定律",
+            "note": "对方会依赖你无意中容忍下来的行为"
+          },
+          {
+            "term": "Anti-Corruption Layer",
+            "termZh": "防腐层",
+            "note": "在边界把外部脏数据翻译成内部严格模型"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Strict Receiving",
+            "termZh": "严格接收",
+            "note": "对任何偏离规范的输入一律拒绝"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Postel: RFC 761 DoD Standard Transmission Control Protocol (1980)",
+          "url": "https://www.rfc-editor.org/rfc/rfc761.html"
+        },
+        {
+          "title": "Braden, ed.: RFC 1122 Requirements for Internet Hosts (1989)",
+          "url": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        },
+        {
+          "title": "Thomson and Schinazi: RFC 9413 Maintaining Robust Protocols (2023)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9413.html"
+        }
+      ]
+    }
+  ]
+}
