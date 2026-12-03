@@ -1,0 +1,280 @@
+{
+  "date": "2026-12-03",
+  "words": [
+    {
+      "id": "two-phase-commit",
+      "term": "Two-Phase Commit",
+      "termZh": "两阶段提交",
+      "hook": "先投票，全票通过才提交，否则一起撤。",
+      "definition": "两阶段提交是分布式事务的原子提交协议：协调者先向所有参与者发出准备请求并收集投票；只有全部同意才发出提交，否则一律中止。它保证各资源要么都提交、要么都回滚，但协调者故障时可能阻塞。",
+      "tags": {
+        "discipline": [
+          "分布式系统",
+          "数据库理论"
+        ],
+        "engineering": [
+          "数据一致性",
+          "可靠性",
+          "架构"
+        ],
+        "cognitive": [
+          "不变量思维",
+          "权衡思维"
+        ],
+        "scenario": [
+          "系统集成",
+          "设计评审",
+          "并发更新"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "1970 年代，数据库开始把一次事务做到多台机器上。单机可靠日志和锁保证原子性，但跨节点时，任一机器崩溃或网络丢消息，就会出现有的节点已提交、有的仍在等待的分裂结果。Xerox PARC 与 IBM 圣何塞的研究者为此设计了协调者—参与者协议：先收集投票，再统一提交或中止，后来成为分布式事务的标准做法。",
+      "problem": "跨多个资源管理器的一次业务更新必须原子完成。若只保证各库自身的事务，一侧提交、另一侧回滚，就会留下不一致状态。需要一种协议，在节点故障和消息丢失时，仍能让所有参与者就提交或中止达成一致。",
+      "actors": [
+        "Jim Gray：在 1978 年数据库操作系统讲义中系统阐述两阶段提交",
+        "Butler Lampson、Howard Sturgis：在 Xerox PARC 报告中给出分布式崩溃恢复与提交算法",
+        "Dale Skeen：1981 年指出 2PC 在部分故障时会阻塞，并提出三阶段提交",
+        "X/Open：1991 年发布 XA 规范，把 2PC 标准化为异构资源管理器的接口"
+      ],
+      "evolution": [
+        "1978：Gray 在《Notes on Data Base Operating Systems》中系统阐述两阶段提交",
+        "1979-06：Lampson 与 Sturgis 完成 Xerox PARC 技术报告，给出分布式存储的崩溃恢复算法",
+        "1981：Skeen 在 SIGMOD 指出 2PC 在协调者故障时会阻塞，并提出非阻塞的三阶段提交",
+        "1991-12：X/Open 发布 XA 规范，使 2PC 成为异构数据库与消息队列的互操作接口"
+      ],
+      "compresses": [
+        "先准备并投票，再统一提交或中止",
+        "全票同意才提交，否则全部回滚",
+        "保证跨资源的原子提交",
+        "协调者故障时可能一直阻塞",
+        "是 XA 与传统分布式事务的核心协议"
+      ],
+      "scene": "报告组件若要用同一事务写本地库并往消息队列投递，Java 里常靠 JTA/XA 走两阶段提交。现场库和远程系统之间不要轻易上 XA：网络分区时协调者一挂，双方会长时间锁住。跨系统更宜用事务性发件箱或 Saga，把 2PC 留在进程内可可靠访问的资源之间。",
+      "misconception": "以为 2PC 能在任意网络故障下都保证进度。它保证的是原子性（不出现部分提交），不是可用性：协调者在写完决定日志前崩溃，参与者会停在“已准备”状态持有锁，直到协调者恢复。这也是后来出现三阶段提交和 Saga 的原因。",
+      "relations": {
+        "related": [
+          {
+            "term": "Saga Pattern",
+            "termZh": "Saga 模式",
+            "note": "用本地事务加补偿，避免跨服务 2PC 的阻塞"
+          },
+          {
+            "term": "Outbox Pattern",
+            "termZh": "发件箱模式",
+            "note": "用本地事务写出站消息，替代跨库 XA"
+          },
+          {
+            "term": "Write-Ahead Log",
+            "termZh": "预写日志",
+            "note": "协调者和参与者都靠日志记录准备与决定"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Eventual Consistency",
+            "termZh": "最终一致性",
+            "note": "不要求一次提交同时完成，允许短暂不一致"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Jim Gray: Notes on Data Base Operating Systems (LNCS 60, 1978)",
+          "url": "https://jimgray.azurewebsites.net/papers/DBOS.pdf"
+        },
+        {
+          "title": "Lampson and Sturgis: Crash Recovery in a Distributed Data Storage System (Xerox PARC, 1979)",
+          "url": "https://bwlampson.site/21-CrashRecovery/Abstract.html"
+        },
+        {
+          "title": "Dale Skeen: Nonblocking Commit Protocols (SIGMOD 1981)",
+          "url": "https://dl.acm.org/doi/10.1145/582318.582339"
+        },
+        {
+          "title": "X/Open: Distributed Transaction Processing: The XA Specification (1991)",
+          "url": "https://pubs.opengroup.org/onlinepubs/009680699/toc.pdf"
+        }
+      ]
+    },
+    {
+      "id": "sidecar-pattern",
+      "term": "Sidecar Pattern",
+      "termZh": "边车模式",
+      "hook": "不改主程序，在旁边再挂一个伴生进程。",
+      "definition": "边车模式把辅助能力放到与主程序同机（或同一 Pod）的伴生进程中，共享磁盘或本机网络，用来收集日志、做代理或同步配置。这样主程序保持精简，辅助功能可独立发布、分配资源并在故障时隔离。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "分布式系统"
+        ],
+        "engineering": [
+          "架构",
+          "可观测",
+          "系统集成"
+        ],
+        "cognitive": [
+          "边界思维",
+          "失败隔离"
+        ],
+        "scenario": [
+          "架构评审",
+          "系统集成",
+          "性能排查"
+        ],
+        "level": [
+          "模式"
+        ]
+      },
+      "background": "容器把进程变成可组合的部署单元后，日志采集、配置同步等功能常被直接写进主程序，导致镜像膨胀、职责混杂、升级绑在一起。2016 年，Google 的 Burns 与 Oppenheimer 在 HotCloud 上把“主容器旁再放一个伴生容器”总结为边车模式。随后 Envoy、Istio 把它用到流量代理和服务网格上，成为云原生的常见结构。",
+      "problem": "希望给已有应用加上日志、监控、代理或证书轮换，又不改主程序、不把这些能力编进同一个发布单元。需要一种同机协作方式：共享本地资源，又能单独打包、限制资源占用并独立升级。",
+      "actors": [
+        "Brendan Burns、David Oppenheimer：在 2016 年 HotCloud 论文中把边车等容器组合模式形式化",
+        "Matt Klein 与 Lyft：2016 年开源 Envoy，并以边车代理承担服务间流量与观测",
+        "Google、IBM 与 Lyft：2017 年发布 Istio，用 Envoy 边车实现服务网格"
+      ],
+      "evolution": [
+        "2016-06：Burns 与 Oppenheimer 在 HotCloud 论文中描述边车、大使和适配器等单节点多容器模式",
+        "2016-09：Lyft 开源 Envoy，典型部署方式是与应用同机的边车代理",
+        "2017-05：Google、IBM 与 Lyft 发布 Istio，用 Envoy 边车接管服务间流量、安全和观测"
+      ],
+      "compresses": [
+        "主程序旁放伴生进程，增强而不改主程序",
+        "同机共享磁盘或本地回环网络",
+        "辅助功能可单独打包、限资源和升级",
+        "故障可隔离，主程序不必一起挂",
+        "常见于日志、监控代理与服务网格"
+      ],
+      "scene": "现场部署的性能监控组件不要编进报告服务的同一个进程。让监控以边车方式与主服务同机运行，采集指标、日志或探活，经共享卷或本机端口交换数据。主服务升级或监控改版可以分开发布；监控挂了，报告服务仍可继续跑。",
+      "misconception": "以为边车只是“再启动一个容器”，和机器上其他无关进程没区别。边车的要点是与主程序同生命周期、同主机并共享本地资源；若跑到另一台机器上，延迟、失败模式和安全边界都变了，就不再是边车。它也不能自动解决分布式一致性。",
+      "relations": {
+        "related": [
+          {
+            "term": "Observability",
+            "termZh": "可观测性",
+            "note": "日志与指标采集是边车最常见的用途"
+          },
+          {
+            "term": "Bulkhead",
+            "termZh": "舱壁",
+            "note": "把辅助功能隔开，避免拖垮主程序"
+          },
+          {
+            "term": "Defense in Depth",
+            "termZh": "纵深防御",
+            "note": "网格边车常用来统一做认证、加密和策略"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Library Integration",
+            "termZh": "库内集成",
+            "note": "把代理或采集逻辑直接链进主程序"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Burns and Oppenheimer: Design Patterns for Container-based Distributed Systems (HotCloud 2016)",
+          "url": "https://www.usenix.org/conference/hotcloud16/workshop-program/presentation/burns"
+        },
+        {
+          "title": "Matt Klein: 5 years of Envoy OSS (2021), confirming Envoy open-sourced 2016-09-14",
+          "url": "https://mattklein123.dev/2021/09/14/5-years-envoy-oss/"
+        },
+        {
+          "title": "Google, IBM, and Lyft: Introducing Istio (Istio 0.1 announcement, 2017-05-24)",
+          "url": "https://istio.io/latest/news/releases/0.x/announcing-0.1/"
+        }
+      ]
+    },
+    {
+      "id": "hallucination",
+      "term": "Hallucination",
+      "termZh": "模型幻觉",
+      "hook": "说得像真的，却经不起原文或事实核对。",
+      "definition": "模型幻觉指生成式模型产出看起来流畅、实则无法被输入或事实支持的内容。它既可能是对源材料的错误合成，也可能是凭空加入的外部信息。流畅度和常用自动指标往往测不出这一点，因此需要针对性的评估与约束。",
+      "tags": {
+        "discipline": [
+          "人工智能"
+        ],
+        "engineering": [
+          "AI 工程"
+        ],
+        "cognitive": [
+          "信号与噪声",
+          "风险控制"
+        ],
+        "scenario": [
+          "智能体设计",
+          "设计评审"
+        ],
+        "level": [
+          "问题"
+        ]
+      },
+      "background": "2010 年代后期，图像描述和摘要模型越来越能写出通顺的句子，却常提到图中没有的物体，或写出原文没有的事实。2018 年，Rohrbach 等人把图像描述中的这一问题称为对象幻觉，并指出常用自动指标不一定能抓住它。2020 年，Maynez 等人在摘要任务中区分了内在与外在幻觉。随后大模型普及，幻觉成为生成式 AI 落地时的核心风险。",
+      "problem": "生成模型按似然续写，优先产出看起来合理的文本，并不保证每句话都能被输入或外部事实支持。若把这些输出直接用于摘要、问答或报表解释，会把错误信息说得很自信。需要识别、评估并降低这类无根据生成。",
+      "actors": [
+        "Anna Rohrbach 等：2018 年提出图像描述中的对象幻觉，并设计 CHAIR 评估指标",
+        "Joshua Maynez 等：2020 年在摘要任务中区分内在与外在幻觉，并做大规模人工评估",
+        "Ziwei Ji、Pascale Fung 等：2023 年综述自然语言生成中幻觉的定义、评估与缓解方法"
+      ],
+      "evolution": [
+        "2018：Rohrbach 等人在 EMNLP 发表图像描述中的对象幻觉，提出 CHAIR 指标",
+        "2020：Maynez 等人在 ACL 上分析摘要幻觉，区分对源文的错误合成与凭空添加",
+        "2023：Ji 等人在 ACM Computing Surveys 发表自然语言生成幻觉综述，成为后续讨论的常用参照"
+      ],
+      "compresses": [
+        "流畅不等于属实，生成可能无根据",
+        "内在幻觉：把输入里的信息拼错",
+        "外在幻觉：加入输入中没有的内容",
+        "常用流畅度指标往往测不出来",
+        "检索增强、引用与核对用来约束它"
+      ],
+      "scene": "用大模型给报告组件总结现场数据或解释性能监控异常时，不要直接把模型写的数字和结论贴进报告。先把真实指标和日志作为上下文，要求回答能追溯到原文，并对关键数值做校验。模型补上一句“昨日电量下降 12%”而数据里没有，就是幻觉。",
+      "misconception": "以为幻觉只是模型“瞎编”，换一个更强的模型就会消失。更强的模型可能把错误说得更像真的；即使用了检索增强，仍可能错误拼接检索到的内容（内在幻觉）。幻觉来自生成目标与事实约束不匹配，需要评估和校验，不能只靠模型规模。",
+      "relations": {
+        "related": [
+          {
+            "term": "Retrieval-Augmented Generation",
+            "termZh": "检索增强生成",
+            "note": "用外部资料约束生成，降低外在幻觉"
+          },
+          {
+            "term": "Prompt Injection",
+            "termZh": "提示注入",
+            "note": "另一类模型输出不可信的原因，来自恶意输入"
+          },
+          {
+            "term": "Tool Use",
+            "termZh": "工具使用",
+            "note": "让模型查库或算数，而不是凭记忆报数字"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Grounded Generation",
+            "termZh": "有根据生成",
+            "note": "每条陈述都能追溯到输入或可信来源"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Rohrbach et al.: Object Hallucination in Image Captioning (EMNLP 2018)",
+          "url": "https://aclanthology.org/D18-1437/"
+        },
+        {
+          "title": "Maynez et al.: On Faithfulness and Factuality in Abstractive Summarization (ACL 2020)",
+          "url": "https://aclanthology.org/2020.acl-main.173/"
+        },
+        {
+          "title": "Ji et al.: Survey of Hallucination in Natural Language Generation (ACM Computing Surveys, 2023)",
+          "url": "https://arxiv.org/abs/2202.03629"
+        }
+      ]
+    }
+  ]
+}
