@@ -1,0 +1,273 @@
+{
+  "date": "2026-12-04",
+  "words": [
+    {
+      "id": "bloom-filter",
+      "term": "Bloom Filter",
+      "termZh": "布隆过滤器",
+      "hook": "能肯定说不在，不能肯定说在。",
+      "definition": "布隆过滤器是一种节省空间的概率型数据结构，用多个哈希把元素映射到一个位数组上，以支持集合的成员查询。查询为“不在”时一定正确；查询为“在”时可能误报。标准结构不支持安全删除。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "数据库理论"
+        ],
+        "engineering": [
+          "性能",
+          "数据访问"
+        ],
+        "cognitive": [
+          "权衡思维"
+        ],
+        "scenario": [
+          "性能排查",
+          "设计评审"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "1970 年，Burton H. Bloom 在 CACM 发表论文，分析哈希编码在空间、拒绝时间和允许误差之间的权衡。当时若要把很大的集合做成常驻内存的精确哈希表，空间往往不够。他提出：若应用能容忍少量“把非成员误判为成员”的误差，就可以用小得多的位数组做成员测试，误报再交给更慢的二次检查去消化。这种方法后来被称为布隆过滤器。",
+      "problem": "当集合很大、精确存储无法全部放入内存时，逐条查询磁盘或远程存储会很慢。需要一种紧凑的内存结构，快速判断某个元素是否可能在集合中，用可控的误报率换取空间，把“一定不在”的查询拦在昂贵的二次访问之前。",
+      "actors": [
+        "Burton H. Bloom：1970 年提出允许误差的哈希编码方法",
+        "Li Fan、Pei Cao、Jussara Almeida、Andrei Broder：提出计数布隆过滤器，支持删除",
+        "Andrei Broder、Michael Mitzenmacher：2004 年综述其在网络与系统中的用法",
+        "Google：在 Bigtable 的 SSTable 上用它避免对不存在键的磁盘探测"
+      ],
+      "evolution": [
+        "1970-07：Bloom 在 CACM 发表《Space/Time Trade-offs in Hash Coding with Allowable Errors》",
+        "1998：Fan、Cao、Almeida 与 Broder 在 SIGCOMM 提出摘要缓存，并引入可删除的计数布隆过滤器",
+        "2004：Broder 与 Mitzenmacher 在 Internet Mathematics 发表网络应用综述，使其成为系统共识",
+        "2006：Google 的 Bigtable 论文把布隆过滤器用于 SSTable，避免对不存在键做磁盘探测"
+      ],
+      "compresses": [
+        "用位数组和多个哈希表示集合",
+        "判“不在”一定对，判“在”可能误报",
+        "用可控误报换取极小空间",
+        "标准结构不能安全删除元素",
+        "误报需再用精确查询确认"
+      ],
+      "scene": "交易监测或报告组件要查某个业务 ID 是否出现在海量历史集合中。可在内存放布隆过滤器：返回不存在就不必打数据库；返回可能存在时再查库确认，把误报消化掉。千万级集合下，这能挡住大部分无效查询。",
+      "misconception": "以为布隆过滤器也会漏报（把实际在集合中的元素说成不在）。标准布隆过滤器没有假阴性：位一旦置 1 不会因查询而翻回。假阴性来自错误的删除（直接把位清零会伤及别的元素），所以删除要用计数版本，或干脆只增不删、定期重建。",
+      "relations": {
+        "related": [
+          {
+            "term": "Cache-Aside",
+            "termZh": "旁路缓存",
+            "note": "可放在缓存或数据库前，先排除一定不存在的键"
+          },
+          {
+            "term": "Counting Bloom Filter",
+            "termZh": "计数布隆过滤器",
+            "note": "用计数器代替位，从而支持删除"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Hash Set",
+            "termZh": "哈希集合",
+            "note": "保证无误报，但空间随元素数量线性增长"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Burton H. Bloom: Space/Time Trade-offs in Hash Coding with Allowable Errors (CACM 1970)",
+          "url": "https://dl.acm.org/doi/10.1145/362686.362692"
+        },
+        {
+          "title": "Fan, Cao, Almeida, Broder: Summary Cache (SIGCOMM 1998)",
+          "url": "https://dl.acm.org/doi/10.1145/285243.285287"
+        },
+        {
+          "title": "Broder and Mitzenmacher: Network Applications of Bloom Filters: A Survey (2004)",
+          "url": "https://www.internetmathematicsjournal.com/article/1393-network-applications-of-bloom-filters-a-survey"
+        },
+        {
+          "title": "Chang et al.: Bigtable: A Distributed Storage System for Structured Data (OSDI 2006)",
+          "url": "https://www.usenix.org/legacy/events/osdi06/tech/chang/chang.pdf"
+        }
+      ]
+    },
+    {
+      "id": "graceful-shutdown",
+      "term": "Graceful Shutdown",
+      "termZh": "优雅停机",
+      "hook": "先停接新活，把在手的做完再走。",
+      "definition": "优雅停机是进程在退出前的受控收尾：收到终止信号后先停止接入新请求或新任务，让进行中的工作完成或安全交还，释放锁和连接，然后再退出。它降低发布和扩缩容时的丢请求、丢数据，但不能替代对突然被杀死的防护。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "分布式系统"
+        ],
+        "engineering": [
+          "可靠性",
+          "持续交付"
+        ],
+        "cognitive": [
+          "失败隔离",
+          "风险控制"
+        ],
+        "scenario": [
+          "上线前",
+          "线上排障"
+        ],
+        "level": [
+          "实践"
+        ]
+      },
+      "background": "云端和容器出现后，进程被频繁拉起和替换：扩缩容、滚动发布、机器迁移都会在短时间里停掉旧进程。若直接强制杀死，进行中的请求会失败，队列任务可能丢失或被重复执行。2011 年，Heroku 的 Adam Wiggins 在《十二要素应用》中把“快速启动、优雅停机”写成独立原则：进程收到 SIGTERM 后应停止监听、完成在途工作再退出，同时仍要能承受突然死亡。Kubernetes 随后把宽限期写入 Pod 终止流程，Spring Boot 等框架也提供了内建支持。",
+      "problem": "发布、扩缩容或下线节点时，必须让旧进程退出，但又不能把正在处理的请求或任务拦腰切断。需要一种约定：先从负载均衡摘掉并停止接新活，给在途工作一个明确的宽限期，到期仍未结束再强制杀死，从而在尽快腾出资源和避免丢失在途工作之间取得平衡。",
+      "actors": [
+        "Adam Wiggins（Heroku）：在十二要素应用中把优雅停机定为准则",
+        "Kubernetes：规定 Pod 终止时先发 SIGTERM，宽限期后再 SIGKILL",
+        "Spring 团队：在 Spring Boot 2.3 为嵌入式 Web 服务器提供内建优雅停机"
+      ],
+      "evolution": [
+        "2011：Adam Wiggins 发布《十二要素应用》，第 IX 条要求进程收到 SIGTERM 后优雅退出",
+        "2015：Kubernetes 将终止宽限期（默认 30 秒）和 SIGTERM/SIGKILL 写入 Pod 终止流程",
+        "2020-05：Spring Boot 2.3 为 Tomcat、Jetty、Undertow 与 Reactor Netty 提供内建优雅停机"
+      ],
+      "compresses": [
+        "先停接新请求，再完成在途工作",
+        "用终止信号加宽限期，到期强制杀",
+        "降低发布和扩缩容时的中断",
+        "不能代替对突然被杀的防护",
+        "在途任务应可重入或幂等"
+      ],
+      "scene": "现场性能监控或报告服务滚动升级时，若直接杀掉 Java 进程，正在生成的大报表或未落盘的监控数据会丢。应先从探活摘除、停止接新请求，等在途请求和落盘完成再退出。Spring Boot 可设 server.shutdown=graceful，并给足宽限期。",
+      "misconception": "以为开启优雅停机后进程就一定能安然退出，发布时再也不会丢请求。宽限期一到仍会被强制杀死；若在途工作比宽限期更长，一样会中断。还必须先从负载均衡或就绪探针摘除，否则停听之前仍可能打来新请求。突然断电或强制杀进程仍然会发生，关键路径还得幂等、可重试。",
+      "relations": {
+        "related": [
+          {
+            "term": "Blue-Green Deployment",
+            "termZh": "蓝绿部署",
+            "note": "切换流量前依赖旧实例把在途请求做完"
+          },
+          {
+            "term": "Canary Release",
+            "termZh": "金丝雀发布",
+            "note": "逐步替换实例时同样需要优雅停机"
+          },
+          {
+            "term": "Idempotency",
+            "termZh": "幂等性",
+            "note": "在途任务交还队列后可能被重试，必须可安全重做"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Immediate Kill",
+            "termZh": "立即强杀",
+            "note": "不给在途工作收尾时间，直接强制结束进程"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Adam Wiggins: The Twelve-Factor App — IX. Disposability (2011)",
+          "url": "https://12factor.net/disposability"
+        },
+        {
+          "title": "Kubernetes Documentation: Termination of Pods",
+          "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/"
+        },
+        {
+          "title": "Spring Boot 2.3 Release Notes: Graceful shutdown",
+          "url": "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.3-Release-Notes"
+        }
+      ]
+    },
+    {
+      "id": "information-hiding",
+      "term": "Information Hiding",
+      "termZh": "信息隐藏",
+      "hook": "把易变的设计决策藏进模块里。",
+      "definition": "信息隐藏是模块分解的准则：每个模块封装一个可能变化的设计决策，对外只提供尽可能小的接口，不泄漏内部表示和实现。它关注的是该把什么藏起来，而不是单纯把代码拆成函数。变更因此被限制在模块内部，系统更易修改、理解和并行开发。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "架构",
+          "接口设计"
+        ],
+        "cognitive": [
+          "边界思维",
+          "依赖方向"
+        ],
+        "scenario": [
+          "架构评审",
+          "设计评审",
+          "代码评审"
+        ],
+        "level": [
+          "原则"
+        ]
+      },
+      "background": "1970 年代初，软件规模超过流程图方法能有效组织的范围。当时常见做法是按处理步骤拆模块：输入、变换、输出各成一块，导致存储格式、算法等决策散落在许多模块里，一处改动就要处处修改。David L. Parnas 提出，模块应是职责分配而非子程序；分解准则是信息隐藏——每个模块隐藏一个设计决策，接口尽量少揭示内部工作方式。这一思想后来影响了抽象数据类型和面向对象封装。",
+      "problem": "系统要能在需求与实现变化时局部修改，并让多人并行开发。若按处理步骤拆分，实现细节会泄漏到许多模块，改存储或算法就要连带修改调用方。需要一种分解准则，把容易变化的决策隔在模块边界之内。",
+      "actors": [
+        "David L. Parnas：提出以信息隐藏作为模块分解的准则",
+        "Barbara Liskov：以抽象数据类型把表示隐藏在类型接口之后",
+        "Java 等面向对象语言：用访问控制把隐藏落实为语言机制"
+      ],
+      "evolution": [
+        "1972-12：Parnas 在 CACM 发表模块分解准则论文，用 KWIC 对比按步骤拆分与按隐藏拆分",
+        "1974：Liskov 与 Zilles 提出抽象数据类型，把表示隐藏在类型接口之后",
+        "1995：Java 提供 private 等访问控制，使信息隐藏成为日常编码中的语言机制"
+      ],
+      "compresses": [
+        "按要隐藏的设计决策来拆模块",
+        "接口尽量少泄漏内部表示",
+        "变化被限制在模块内部",
+        "不同于按处理步骤或流程图拆分",
+        "封装是它在语言里的常见实现"
+      ],
+      "scene": "把报表系统从 B/S 迁到嵌入 JCEF 的 C/S 客户端时，不要让各业务模块直接依赖 Chromium 的启动参数、IPC 和生命周期。把这些易变决策藏进一个渲染模块，只暴露打开报表、传数据、关页面之类稳定接口。以后换内核或改交互，调用方不必跟着改。",
+      "misconception": "不要把信息隐藏理解成隐写术，或以为加上 private 就算完成隐藏。Parnas 强调的是分解准则：模块该围绕可能变化的决策来划界。若接口已经把文件格式、存储布局或 JCEF 细节传了出来，即使用了访问修饰符，隐藏也已经失败。这也常被称为抽象泄漏。",
+      "relations": {
+        "related": [
+          {
+            "term": "Hexagonal Architecture",
+            "termZh": "六边形架构",
+            "note": "用端口把外部技术细节挡在核心之外"
+          },
+          {
+            "term": "Leaky Abstraction",
+            "termZh": "抽象泄漏",
+            "note": "隐藏失败时，内部细节会穿过接口冒出来"
+          },
+          {
+            "term": "Anti-Corruption Layer",
+            "termZh": "防腐层",
+            "note": "在边界上隔离外部模型，避免其细节侵入"
+          },
+          {
+            "term": "Liskov Substitution Principle",
+            "termZh": "里氏替换原则",
+            "note": "同样要求按契约而非实现来依赖模块"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Flowchart Decomposition",
+            "termZh": "按流程图拆分",
+            "note": "按处理步骤划分模块，使实现决策散落各处"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "D. L. Parnas: On the Criteria To Be Used in Decomposing Systems into Modules (CACM 1972)",
+          "url": "https://dl.acm.org/doi/10.1145/361598.361623"
+        },
+        {
+          "title": "Barbara Liskov and Stephen Zilles: Programming with Abstract Data Types (SIGPLAN 1974)",
+          "url": "https://dl.acm.org/doi/10.1145/800233.807045"
+        }
+      ]
+    }
+  ]
+}
