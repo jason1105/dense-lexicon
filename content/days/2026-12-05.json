@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-05",
+  "words": [
+    {
+      "id": "zero-trust",
+      "term": "Zero Trust",
+      "termZh": "零信任",
+      "hook": "进了内网，也不等于可信任。",
+      "definition": "零信任是一种安全模型：不因用户或设备位于内网、已穿过边界，就默认授予信任。访问资源前须认证并授权主体与设备，按最小权限持续校验，并检查与记录流量。",
+      "tags": {
+        "discipline": [
+          "信息安全"
+        ],
+        "engineering": [
+          "安全",
+          "风险分析"
+        ],
+        "cognitive": [
+          "最小权限",
+          "对抗性思维"
+        ],
+        "scenario": [
+          "安全评审"
+        ],
+        "level": [
+          "原则"
+        ]
+      },
+      "background": "长期以来，企业网安全被比作 M&M 糖：外壳硬、中心软。防火墙一旦被越过，攻击者便可在内网横向移动。2010 年，Forrester 的 John Kindervag 针对这种“默认信任内网”的做法，提出零信任：停止把数据包当熟人，默认所有流量都不可信。",
+      "problem": "移动办公、云服务和外部攻击让传统网络边界不再可靠。需要一种不依赖“是否在内网”来授予访问权的方法，把保护重点从网段转到具体资源，并在每次访问时验证身份与权限。",
+      "actors": [
+        "John Kindervag：2010 年在 Forrester 报告中提出零信任模型",
+        "Google：以 BeyondCorp 实践取消对特权内网的依赖",
+        "NIST：发布 SP 800-207，给出零信任架构的标准定义"
+      ],
+      "evolution": [
+        "2010-09：Kindervag 发表《No More Chewy Centers》，提出零信任模型",
+        "2014-12：Google 发表 BeyondCorp，说明如何不再依赖特权内网",
+        "2020-08：NIST 发布 SP 800-207《Zero Trust Architecture》"
+      ],
+      "compresses": [
+        "不因网络位置默认授信",
+        "访问资源前先认证再授权",
+        "按最小权限严格控权",
+        "检查并记录全部流量",
+        "保护对象是资源而非网段"
+      ],
+      "scene": "团队习惯连上公司 VPN 后，就默认报告组件、交易监测服务和内部仓库都可以直接访问。一旦某台已接入设备失陷，攻击者就能在内网横向移动。按零信任，即使流量来自内网，访问这些服务也要认证设备与用户，并按最小权限授权。",
+      "misconception": "以为零信任就是“什么都不信、全部断网”，或买一套零信任网关就算完成。它要取消的是隐式信任：每次访问都验证，并持续约束权限。落地是原则和架构，而不是单一产品。",
+      "relations": {
+        "related": [
+          {
+            "term": "Principle of Least Privilege",
+            "termZh": "最小权限原则",
+            "note": "零信任要求每次访问都限制在当时所需的最小权限"
+          },
+          {
+            "term": "Defense in Depth",
+            "termZh": "纵深防御",
+            "note": "零信任不替代多层防护，而是取消其中的隐式信任"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Perimeter Security",
+            "termZh": "边界防护",
+            "note": "默认信任已经进入内网的用户和设备"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Kindervag: No More Chewy Centers (Forrester, 2010)",
+          "url": "https://media.paloaltonetworks.com/documents/Forrester-No-More-Chewy-Centers.pdf"
+        },
+        {
+          "title": "Ward and Beyer: BeyondCorp (USENIX ;login:, Dec 2014)",
+          "url": "https://www.usenix.org/publications/login/dec14/ward"
+        },
+        {
+          "title": "NIST SP 800-207: Zero Trust Architecture (Aug 2020)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf"
+        }
+      ]
+    },
+    {
+      "id": "chaos-engineering",
+      "term": "Chaos Engineering",
+      "termZh": "混沌工程",
+      "hook": "别等故障来考你，先主动出题。",
+      "definition": "混沌工程是在系统上做受控实验，以建立对系统在生产动荡条件下仍能保持稳态的信心。先定义可度量的稳态并提出假说，再引入真实世界中的故障变量，观察系统是否偏离稳态。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "分布式系统"
+        ],
+        "engineering": [
+          "可靠性",
+          "测试"
+        ],
+        "cognitive": [
+          "风险预判",
+          "反馈闭环"
+        ],
+        "scenario": [
+          "应急演练",
+          "事故复盘"
+        ],
+        "level": [
+          "方法"
+        ]
+      },
+      "background": "2010 年前后，Netflix 把基础设施迁到 AWS，单机故障比自建机房更常见。只设计容错还不够，必须持续验证系统真能扛住故障。工程师为此先做出 Chaos Monkey，随机关掉生产实例；这一实践后来被总结为混沌工程。",
+      "problem": "分布式系统即使各服务单独正常，服务间交互加上偶发的真实故障，仍可能引发级联失败。需要一种在生产或接近生产的环境中做受控实验的方法，在故障扩大成事故之前暴露弱点。",
+      "actors": [
+        "Netflix：在迁云过程中做出 Chaos Monkey，并扩展为 Simian Army",
+        "Ali Basiri、Casey Rosenthal、Lorin Hochstein 等：2016 年把混沌工程写成受控实验方法"
+      ],
+      "evolution": [
+        "2010-12：Netflix 发表《5 Lessons We've Learned Using AWS》，介绍 Chaos Monkey",
+        "2011-07：发表《The Netflix Simian Army》，把故障注入扩展为一组工具",
+        "2016：IEEE Software 发表《Chaos Engineering》，将其定义为受控实验",
+        "2019-03：principlesofchaos.org 更新原则，强调稳态假说与控制爆炸半径"
+      ],
+      "compresses": [
+        "先定义可度量的稳态",
+        "引入真实世界中的故障",
+        "用对照实验检验假说",
+        "限制实验的爆炸半径",
+        "目的是建立信心而非破坏"
+      ],
+      "scene": "交易监测或性能监控组件要在客户现场长期运行。可在演练窗口对某个依赖或下游服务注入超时、进程退出，观察报告任务是否降级、是否把积压打到别处。若稳态被破坏，就在真实事故前补上隔离和重试。",
+      "misconception": "以为混沌工程就是在生产里随机杀进程、制造混乱。没有稳态指标、假说和爆炸半径控制的破坏不是实验。它要回答的是系统在这类故障下，能否仍保持可接受的行为。",
+      "relations": {
+        "related": [
+          {
+            "term": "Circuit Breaker",
+            "termZh": "熔断器",
+            "note": "混沌实验常用来检验熔断是否真能挡住级联失败"
+          },
+          {
+            "term": "Bulkhead",
+            "termZh": "隔离舱",
+            "note": "用实验验证故障是否被限制在预设的隔离边界内"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Assumed Resilience",
+            "termZh": "假定的韧性",
+            "note": "认为设计了容错就等于生产中真能容错"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Netflix: 5 Lessons We've Learned Using AWS (Dec 2010)",
+          "url": "https://netflixtechblog.com/5-lessons-weve-learned-using-aws-1f2a28588e4c"
+        },
+        {
+          "title": "Netflix: The Netflix Simian Army (Jul 2011)",
+          "url": "https://netflixtechblog.com/the-netflix-simian-army-16e57fbab116"
+        },
+        {
+          "title": "Basiri et al.: Chaos Engineering (IEEE Software, 2016)",
+          "url": "https://arxiv.org/abs/1702.05843"
+        },
+        {
+          "title": "Principles of Chaos Engineering",
+          "url": "https://principlesofchaos.org/"
+        }
+      ]
+    },
+    {
+      "id": "dead-letter-queue",
+      "term": "Dead Letter Queue",
+      "termZh": "死信队列",
+      "hook": "处理不了的消息，不要堵在原地。",
+      "definition": "死信队列（也称死信通道）是消息系统判定某条消息无法或不应再投递时，将其转移过去的专用通道。它把失败消息从主路径拿开并保留现场，以便排查、重放或丢弃，避免堵塞正常流量。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "分布式系统"
+        ],
+        "engineering": [
+          "消息",
+          "可靠性"
+        ],
+        "cognitive": [
+          "失败隔离",
+          "风险控制"
+        ],
+        "scenario": [
+          "消息消费",
+          "线上排障"
+        ],
+        "level": [
+          "模式"
+        ]
+      },
+      "background": "企业用消息队列集成应用后，总会遇到“这条消息送不到”：目的队列不存在或已满、格式错误、消费者反复失败。至晚在 1990 年代中期，IBM MQSeries 已把无法投递的消息放入死信队列。2003 年，Hohpe 与 Woolf 在《企业集成模式》中把它总结为死信通道。",
+      "problem": "消息无法投递时，若继续留在原队列或被消费者无限重试，会堵塞后续消息、消耗资源，甚至形成毒消息循环。需要一个隔离区保存失败消息和原因，让主通道继续前进。",
+      "actors": [
+        "IBM：在 MQSeries/IBM MQ 中提供队列管理器级的死信队列",
+        "Gregor Hohpe、Bobby Woolf：在企业集成模式中定义死信通道"
+      ],
+      "evolution": [
+        "1990 年代中期：IBM MQSeries 文档已记载用死信队列存放无法投递的消息",
+        "2003-10：Hohpe 与 Woolf 出版《Enterprise Integration Patterns》，提出死信通道"
+      ],
+      "compresses": [
+        "无法投递的消息移出主通道",
+        "保留原消息与失败原因",
+        "避免毒消息堵塞后续消费",
+        "供排查、修复后重放或丢弃",
+        "具体实现因中间件而异"
+      ],
+      "scene": "交易监测消费队列里若混入一条字段缺失的报文，消费者会反复抛错并重试，把分区或消费线程卡住。应在重试次数用尽后把该消息转入死信队列，主消费继续；再根据死信里的原因修解析逻辑或补数据后重放。",
+      "misconception": "以为消息进了死信队列就等于已经处理成功，或可以把它当普通业务队列用。死信是隔离区，不消费就会一直积压；也不该不设上限地自动打回主队列，否则毒消息会再次堵死消费。",
+      "relations": {
+        "related": [
+          {
+            "term": "Exponential Backoff",
+            "termZh": "指数退避",
+            "note": "重试耗尽后再进死信，而不是无限退避"
+          },
+          {
+            "term": "Poison Message",
+            "termZh": "毒消息",
+            "note": "反复无法处理的消息是进入死信队列的典型原因"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Infinite Retry",
+            "termZh": "原地无限重试",
+            "note": "失败消息一直占着主队列，拖垮后续消费"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Hohpe and Woolf: Dead Letter Channel (EIP, 2003)",
+          "url": "https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html"
+        },
+        {
+          "title": "IBM MQ: Dead-letter queues",
+          "url": "https://www.ibm.com/docs/en/ibm-mq/10.0.x?topic=components-dead-letter-queues"
+        }
+      ]
+    }
+  ]
+}
