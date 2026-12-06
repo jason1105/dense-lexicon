@@ -1,0 +1,273 @@
+{
+  "date": "2026-12-06",
+  "words": [
+    {
+      "id": "eventual-consistency",
+      "term": "Eventual Consistency",
+      "termZh": "最终一致性",
+      "hook": "先保证能写、能读，过一会儿再对齐。",
+      "definition": "最终一致性是一种弱一致性模型：如果在某次更新之后不再写入，所有副本最终会收敛到相同的值。它用一段时间窗口内的副本分歧，换取分区或故障下的可用性和更低延迟。",
+      "tags": {
+        "discipline": [
+          "分布式系统",
+          "数据库理论"
+        ],
+        "engineering": [
+          "数据一致性",
+          "架构"
+        ],
+        "cognitive": [
+          "权衡思维"
+        ],
+        "scenario": [
+          "架构评审",
+          "系统集成"
+        ],
+        "level": [
+          "属性"
+        ]
+      },
+      "background": "在广域复制系统中，同步写完全部副本会因延迟和分区而降低可用性。1990 年代，移动与弱连接环境先出现了弱一致性复制。2000 年代，互联网公司为了全球可用，把“最终会一致”做成明确的设计选择。",
+      "problem": "多副本若要求每次读写都协调多数或全部节点，分区或高延迟时就只能拒绝请求。需要一种允许短暂分歧、但能在更新停止后收敛的模型，以便在故障下继续提供服务。",
+      "actors": [
+        "Douglas Terry 等：在 Bayou 中实现弱连接复制与更新冲突处理",
+        "Eric Brewer：提出 CAP，指出分区下一致性与可用性的取舍",
+        "Amazon / Werner Vogels：用 Dynamo 和专文阐述并推广最终一致性"
+      ],
+      "evolution": [
+        "1995：Xerox PARC 的 Bayou 用反熵与冲突处理，使弱连接副本最终收敛",
+        "2000：Brewer 提出 CAP，指出网络分区时难以同时保证一致性与可用性",
+        "2007：Amazon Dynamo 论文展示如何用最终一致性换取高可用",
+        "2008-12：Vogels 发表 Eventually Consistent，把该模型讲清楚并推广"
+      ],
+      "compresses": [
+        "更新停止后副本最终收敛",
+        "用短暂不一致换取可用性",
+        "读到的不一定是最新写入",
+        "冲突需要事后调和",
+        "不是没有一致性，是推迟达成"
+      ],
+      "scene": "交易监测把事件写入主库后，报告组件从只读副本或缓存出表。刚写入的记录在从库尚未追上时不会出现，用户以为丢数。这是最终一致性窗口，不是一定写失败；要对延迟、重试和提示做设计，不能当强一致来用。",
+      "misconception": "以为最终一致性就是“差不多就行、可以丢更新”，或以为等几秒就一定一致。它保证的是：在没有新更新的前提下副本会收敛；收敛时间不确定，冲突仍要有调和规则。",
+      "relations": {
+        "related": [
+          {
+            "term": "CAP Theorem",
+            "termZh": "CAP 定理",
+            "note": "分区发生时，往往要在强一致和可用性之间取舍"
+          },
+          {
+            "term": "Saga Pattern",
+            "termZh": "Saga 模式",
+            "note": "跨服务用可回补步骤，接受过程中的中间状态"
+          },
+          {
+            "term": "Cache-Aside",
+            "termZh": "旁路缓存",
+            "note": "缓存与数据库之间也常是最终一致，而非同步写穿"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Two-Phase Commit",
+            "termZh": "两阶段提交",
+            "note": "提交前协调所有参与者，追求一次达成的强一致"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Vogels: Eventually Consistent (All Things Distributed, Dec 2008)",
+          "url": "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"
+        },
+        {
+          "title": "DeCandia et al.: Dynamo (SOSP 2007)",
+          "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+        },
+        {
+          "title": "Terry et al.: Managing Update Conflicts in Bayou (SOSP 1995)",
+          "url": "https://people.eecs.berkeley.edu/~brewer/cs262b/update-conflicts.pdf"
+        }
+      ]
+    },
+    {
+      "id": "semantic-versioning",
+      "term": "Semantic Versioning",
+      "termZh": "语义化版本",
+      "hook": "版本号本身，就要说出这次改了什么。",
+      "definition": "语义化版本用主版本.次版本.补丁号传达兼容性：不兼容的接口变更增加主版本，向下兼容的新功能增加次版本，向下兼容的缺陷修复增加补丁号。依赖方据此判断能否安全升级。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "接口设计",
+          "持续交付",
+          "系统集成"
+        ],
+        "cognitive": [
+          "边界思维"
+        ],
+        "scenario": [
+          "接口设计",
+          "依赖治理"
+        ],
+        "level": [
+          "实践"
+        ]
+      },
+      "background": "包管理普及后，版本号写法很多，但对“这个升级会不会弄坏依赖方”缺少共同约定，容易陷入依赖地狱：约束过紧无法升级，过松则踩上不兼容变更。2011 年，GitHub 联合创始人 Tom Preston-Werner 把已有惯例写成可执行的规范。",
+      "problem": "发布方和依赖方需要对“何为兼容变更”有同一套信号。否则一次看似平常的升级可能破坏构建，或团队因害怕回归而长期锁死在旧版本。",
+      "actors": [
+        "Tom Preston-Werner：提出并撰写 Semantic Versioning 规范",
+        "GitHub：托管并传播 SemVer 规范仓库，使其成为社区标准",
+        "npm、Maven 等包管理生态：把主次补丁规则纳入依赖解析"
+      ],
+      "evolution": [
+        "2011：Preston-Werner 发布 SemVer 1.0.0，用版本号表达兼容性承诺",
+        "2013-06-18：发布 SemVer 2.0.0，澄清预发布标签与构建元数据规则",
+        "此后 npm、Maven、NuGet 等包生态系统广泛采用该约定"
+      ],
+      "compresses": [
+        "主版本：不兼容的接口变更",
+        "次版本：向下兼容的新功能",
+        "补丁：向下兼容的缺陷修复",
+        "先声明公共接口，再按规则加版本",
+        "版本号是兼容性契约，不是日期"
+      ],
+      "scene": "报告组件把导出 API 的一个必填参数改成了另一个名字，却只把版本从 2.3.1 升到 2.4.0。C/S 客户端按次版本升级后编译失败。按 SemVer，破坏兼容的改动应升到 3.0.0，让调用方明确这是破坏性升级。",
+      "misconception": "以为只要用了 x.y.z 三位数就是 SemVer。若主版本在破坏性变更时不增加，版本号就失去信号作用。它约束的是已声明的公共接口；未声明行为仍可能被依赖，需要另外用测试和并行变更来守护。",
+      "relations": {
+        "related": [
+          {
+            "term": "Hyrum's Law",
+            "termZh": "海勒姆定律",
+            "note": "即使用户不该依赖的行为，也会成为事实上的接口"
+          },
+          {
+            "term": "Parallel Change",
+            "termZh": "并行变更",
+            "note": "破坏性变更前先扩展再收缩，降低主版本跳跃的冲击"
+          },
+          {
+            "term": "Postel's Law",
+            "termZh": "波斯特尔定律",
+            "note": "接收时宽松、发送时严格，与兼容性演进互补"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Lockstep Release",
+            "termZh": "锁步发版",
+            "note": "所有组件必须同时升级，版本号不再单独表达兼容性"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Preston-Werner: Semantic Versioning 2.0.0",
+          "url": "https://semver.org/spec/v2.0.0.html"
+        },
+        {
+          "title": "Preston-Werner: Semantic Versioning 1.0.0",
+          "url": "https://semver.org/spec/v1.0.0.html"
+        }
+      ]
+    },
+    {
+      "id": "cognitive-load",
+      "term": "Cognitive Load",
+      "termZh": "认知负荷",
+      "hook": "系统能做多大，取决于团队脑子还剩多少容量。",
+      "definition": "认知负荷是工作记忆在同一时间为完成任务所承受的量。它常被分为内在负荷（任务本身的复杂度）、外在负荷（糟糕呈现或无关负担）和相关负荷（用于真正理解和建模的努力）。超出容量，质量与学习都会下降。",
+      "tags": {
+        "discipline": [
+          "认知心理学",
+          "组织行为学",
+          "软件工程"
+        ],
+        "engineering": [
+          "研发管理",
+          "架构"
+        ],
+        "cognitive": [
+          "系统思维",
+          "信息取舍"
+        ],
+        "scenario": [
+          "团队划分",
+          "架构评审"
+        ],
+        "level": [
+          "原则"
+        ]
+      },
+      "background": "1980 年代，John Sweller 发现用手段-目的分析去解题，会占用大量工作记忆，反而妨碍图式习得，由此提出认知负荷理论。2010 年代，软件工程把它从教学领域引入组织设计：团队能稳定承担的复杂度，才是系统拆分的真实上限。",
+      "problem": "工作记忆容量有限。若工具链、历史包袱和跨团队协调占用了大部分注意力，团队就没有余力理解业务本身，系统会在过载中腐化。需要识别并削减无效负担，把容量留给真正的问题。",
+      "actors": [
+        "John Sweller：提出认知负荷理论，说明解题如何挤占学习所需资源",
+        "van Merriënboer 与 Paas：与 Sweller 一起系统阐述该理论及设计含义",
+        "Matthew Skelton 与 Manuel Pais：在《Team Topologies》中用团队认知负荷划分边界"
+      ],
+      "evolution": [
+        "1988：Sweller 发表论文，指出常规解题会挤占用于图式习得的认知资源",
+        "1998：与 van Merriënboer、Paas 系统阐述认知负荷理论及教学设计含义",
+        "2019-09：Skelton 与 Pais 出版《Team Topologies》，把团队认知负荷作为组织约束"
+      ],
+      "compresses": [
+        "工作记忆容量有限",
+        "区分内在、外在和相关负荷",
+        "削减无关负担，把容量留给正事",
+        "系统边界应对齐团队能承载的复杂度",
+        "过载会让质量与理解一起下降"
+      ],
+      "scene": "一个小组同时负责报告组件、JCEF 壳、导出链路和现场性能问题，还要跟交易监测的接口变更。评审时谁也说不清边界。这不是人不够勤快，而是认知负荷过载；应把平台与领域切开，让一个团队只需装下一块。",
+      "misconception": "以为认知负荷就是“工作很累”，或“人少了加人力就行”。它强调的是同一时间能处理的复杂度上限。加人若不减小每个人必须同时理解的范围，负荷并不会下降。也不是把系统拆得越碎越好。",
+      "relations": {
+        "related": [
+          {
+            "term": "Conway's Law",
+            "termZh": "康威定律",
+            "note": "组织沟通结构会映射到系统设计，负荷也沿这个结构分布"
+          },
+          {
+            "term": "Information Hiding",
+            "termZh": "信息隐藏",
+            "note": "把细节藏在边界后，降低必须同时记住的信息量"
+          },
+          {
+            "term": "Bounded Context",
+            "termZh": "限界上下文",
+            "note": "按领域划界，避免一个团队装下整张大模型"
+          },
+          {
+            "term": "Brooks's Law",
+            "termZh": "布鲁克斯定律",
+            "note": "后期加人会增加沟通负荷，不一定降低认知负担"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Big Ball of Mud",
+            "termZh": "大泥球",
+            "note": "边界不清，所有复杂度同时涌入每个人的工作记忆"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Sweller: Cognitive Load During Problem Solving (Cognitive Science, 1988)",
+          "url": "https://andymatuschak.org/files/papers/Sweller%20-%201988%20-%20Cognitive%20load%20during%20problem%20solving.pdf"
+        },
+        {
+          "title": "Skelton and Pais: Team Topologies (IT Revolution, 2019)",
+          "url": "https://teamtopologies.com/book"
+        },
+        {
+          "title": "Skelton and Pais: Start with Team Cognitive Load (IT Revolution)",
+          "url": "https://itrevolution.com/articles/team-cognitive-load-team-topologies/"
+        }
+      ]
+    }
+  ]
+}
