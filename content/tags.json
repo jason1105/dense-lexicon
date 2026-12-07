@@ -392,6 +392,11 @@
           "slug": "concurrent-update",
           "name": "并发更新",
           "description": "多个用户或进程同时修改同一份数据"
+        },
+        {
+          "slug": "semantic-search",
+          "name": "语义检索",
+          "description": "用向量相似度查找语义相近的文本、文档或对象"
         }
       ]
     },
