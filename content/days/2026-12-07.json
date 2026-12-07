@@ -1,0 +1,272 @@
+{
+  "date": "2026-12-07",
+  "words": [
+    {
+      "id": "end-to-end-argument",
+      "term": "End-to-End Argument",
+      "termZh": "端到端论证",
+      "hook": "正确性只能在两端验证，下层再努力也不够。",
+      "definition": "端到端论证是一条系统设计原则：只有处于通信两端、掌握应用语义的主体，才能完整而正确地实现某项功能。因此，仅在下层通信子系统中提供该功能是不充分的；下层机制至多作为性能优化而存在。",
+      "tags": {
+        "discipline": [
+          "分布式系统",
+          "软件工程"
+        ],
+        "engineering": [
+          "架构",
+          "可靠性"
+        ],
+        "cognitive": [
+          "权衡思维",
+          "边界思维"
+        ],
+        "scenario": [
+          "架构评审",
+          "设计评审",
+          "系统集成"
+        ],
+        "level": [
+          "原则"
+        ]
+      },
+      "background": "1980 年代前后，计算机网络分层设计兴起，人们常把可靠传输、加密、去重等功能放到通信子系统。MIT 计算机科学实验室的 Saltzer、Reed 与 Clark 指出：许多功能只能由掌握应用语义的端点完整实现，下层代劳往往既不充分又增加代价。这一论点也塑造了互联网“智能端点、简单网络”的设计传统。",
+      "problem": "若在低层实现只有应用才能正确完成的功能，既无法提供真正的正确性，又会付出性能、复杂度和灵活性的代价。需要一条原则，帮助判断功能应该放在哪一层。",
+      "actors": [
+        "Jerome H. Saltzer：与合作者提出并系统阐述端到端论证",
+        "David P. Reed：合著者，参与把该原则应用于网络与系统设计",
+        "David D. Clark：合著者，并在后续互联网架构讨论中发展该原则"
+      ],
+      "evolution": [
+        "1981-04：在巴黎第二届国际分布式系统会议上发表该原则的早期版本",
+        "1984：修订稿刊于 ACM TOCS，成为系统设计的经典文献",
+        "2001：Blumenthal 与 Clark 讨论该原则与防火墙、NAT 等新现实的张力"
+      ],
+      "compresses": [
+        "正确性只能在应用端点完整实现",
+        "下层功能常常不充分且有代价",
+        "低层机制至多是性能优化",
+        "智能端点、简单网络",
+        "与端到端测试不是同一个概念"
+      ],
+      "scene": "报告组件从现场服务拉数，在 Java 客户端里渲染并导出。只靠 HTTP 成功或队列“已投递”，并不能保证报表数字完整正确，传输层校验不到业务语义。应按端到端论证，在导出完成时核对条数、校验和或业务规则；中间的重试和缓存只是性能与体验优化。",
+      "misconception": "常被理解成“什么都不要放在中间层”，或与“端到端测试”混为一谈。该原则反对的是把只有端点才能正确完成的功能下放到低层并以为已经足够；为性能而做的低层校验仍然有价值，但不能替代端到端的正确性检查。",
+      "relations": {
+        "related": [
+          {
+            "term": "Idempotency",
+            "termZh": "幂等性",
+            "note": "端点必须自己处理重复投递，不能只靠中间件保证"
+          },
+          {
+            "term": "Exactly-Once Semantics",
+            "termZh": "精确一次语义",
+            "note": "精确一次往往是端到端语义，而不是单层传输保证"
+          },
+          {
+            "term": "Defense in Depth",
+            "termZh": "纵深防御",
+            "note": "低层防护可以作为增强，但不能替代端点的正确性检查"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Hop-by-Hop Reliability",
+            "termZh": "逐跳可靠性",
+            "note": "以为每一跳都可靠，端到端就一定可靠"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Saltzer, Reed, and Clark: End-to-End Arguments in System Design (ACM TOCS, 1984)",
+          "url": "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf"
+        }
+      ]
+    },
+    {
+      "id": "continuous-delivery",
+      "term": "Continuous Delivery",
+      "termZh": "持续交付",
+      "hook": "随时能发布，并不等于每次都自动发布。",
+      "definition": "持续交付是一种软件交付能力：功能、配置、修复和实验等变更都能安全、快速、可持续地进入生产或交给用户。关键在于软件始终保持可发布状态，部署成为可按需执行的常规操作，而不是事后很长的集成与加固阶段。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "持续交付",
+          "测试",
+          "可靠性"
+        ],
+        "cognitive": [
+          "反馈闭环",
+          "风险控制"
+        ],
+        "scenario": [
+          "上线前",
+          "测试策略"
+        ],
+        "level": [
+          "实践"
+        ]
+      },
+      "background": "2000 年代，持续集成让代码更频繁地合入并自动验证，但到生产仍常是手动、稀少而高风险的发布。ThoughtWorks 的 Jez Humble 与 David Farley 把构建、测试、部署自动化与跨角色协作整理成系统方法，并于 2010 年写成《持续交付》，把“始终可发布”变成可执行的工程纪律。",
+      "problem": "通过了开发环境的集成，并不等于随时能安全上线。若发布依赖漫长的手工环境准备、回归和“加固期”，变更会堆积，风险不降反升。需要让软件始终处于可发布状态，并把部署变成可重复的常规操作。",
+      "actors": [
+        "Jez Humble：与 Farley 合著《持续交付》，系统阐述部署流水线与相关实践",
+        "David Farley：合著者，长期在交付与自动化工程中实践并推广该方法",
+        "ThoughtWorks：孕育并传播持续集成与持续交付实践的咨询公司",
+        "Martin Fowler：撰文阐明持续交付与持续部署的区别，协助传播"
+      ],
+      "evolution": [
+        "2000s：持续集成普及，但发布仍常是独立、手工且高风险的阶段",
+        "2010-07：Humble 与 Farley 出版《Continuous Delivery》，提出部署流水线",
+        "2013：Fowler 撰文区分持续交付（始终可发布）与持续部署（每次变更自动上线）",
+        "2018：Forsgren、Humble 与 Kim 出版《Accelerate》，用研究数据支持其效果"
+      ],
+      "compresses": [
+        "软件始终保持可发布",
+        "部署是按需、低风险的常规操作",
+        "用部署流水线自动验证到生产就绪",
+        "不等于每次提交都自动上生产",
+        "消除开发完成后的漫长加固期"
+      ],
+      "scene": "Java 报告组件和 JCEF 客户端在 GitLab CI 上构建测试都绿了，却还要等一个“发布周”手工打包、改配置、到客户现场安装。这只说明有持续集成，还不是持续交付。要把安装包、配置和冒烟测试纳入流水线，使任意通过验证的版本都能按需发布到预发或交付现场。",
+      "misconception": "以为有了 CI 流水线就是持续交付，或把持续交付等同于持续部署（每次提交自动上生产）。持续交付要求的是始终可发布、并可按需一键部署；是否自动进入生产，是业务选择，而不是定义的一部分。",
+      "relations": {
+        "related": [
+          {
+            "term": "Trunk-Based Development",
+            "termZh": "主干开发",
+            "note": "减少长期分支，更容易让软件始终保持可发布"
+          },
+          {
+            "term": "Blue-Green Deployment",
+            "termZh": "蓝绿部署",
+            "note": "用两套环境切换来降低发布风险"
+          },
+          {
+            "term": "Canary Release",
+            "termZh": "金丝雀发布",
+            "note": "先向小范围用户放量，再扩大发布"
+          },
+          {
+            "term": "Feature Toggle",
+            "termZh": "功能开关",
+            "note": "让未完成功能也能合入主干而不阻碍发布"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Code Freeze",
+            "termZh": "代码冻结",
+            "note": "靠停止开发换取发布窗口，而不是始终可发布"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Humble and Farley: Continuous Delivery (Addison-Wesley, 2010)",
+          "url": "https://www.pearson.com/en-us/subject-catalog/p/continuous-delivery-reliable-software-releases-through-build-test-and-deployment-automation/P200000009113/9780321670229"
+        },
+        {
+          "title": "Humble and Farley: What is Continuous Delivery?",
+          "url": "https://continuousdelivery.com/"
+        },
+        {
+          "title": "Fowler: Continuous Delivery (martinfowler.com, 2013)",
+          "url": "https://martinfowler.com/bliki/ContinuousDelivery.html"
+        }
+      ]
+    },
+    {
+      "id": "embeddings",
+      "term": "Embeddings",
+      "termZh": "向量嵌入",
+      "hook": "意思相近的东西，在空间里也应该挨着。",
+      "definition": "向量嵌入是把离散对象（词、句子、文档，甚至用户或代码）映射到低维连续向量，使语义或功能上相近的对象在几何上也相近。于是相似计算、检索、聚类，以及作为模型输入，都可以在这个向量空间里进行。",
+      "tags": {
+        "discipline": [
+          "人工智能"
+        ],
+        "engineering": [
+          "AI 工程"
+        ],
+        "cognitive": [
+          "信息取舍",
+          "信号与噪声"
+        ],
+        "scenario": [
+          "语义检索",
+          "AI 辅助编码"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "传统自然语言处理常用独热或稀疏计数向量，维数高且难以表达相似关系。2003 年，Bengio 等人用神经网络语言模型同时学习词的分布式表示与序列概率，以应对维数灾难。2013 年 Google 的 word2vec 让高质量词向量可以在大规模语料上高效训练，向量嵌入随之成为检索与表示学习的基础构件。",
+      "problem": "离散符号无法直接衡量“有多相似”，稀疏高维表示又很难泛化到没见过的组合。需要一种稠密、连续的表示，把语义邻近转化成空间邻近，以便计算相似并作为后续模型的输入。",
+      "actors": [
+        "Yoshua Bengio 等：提出神经概率语言模型，联合学习词的分布式表示",
+        "Tomas Mikolov 等（Google）：提出 word2vec，使大规模词向量训练变得高效",
+        "Jeffrey Pennington 等（Stanford）：提出 GloVe，用全局共现统计学习词向量",
+        "Nils Reimers 与 Iryna Gurevych：提出 Sentence-BERT，得到实用的句子嵌入"
+      ],
+      "evolution": [
+        "2003：Bengio 等发表神经概率语言模型，学习词的分布式表示",
+        "2013：Mikolov 等发布 word2vec，展示语义类比可在向量空间中运算",
+        "2014：Pennington 等提出 GloVe，融合全局共现与向量学习",
+        "2018-19：BERT 等语境化表示兴起；Sentence-BERT 让句子嵌入可用于检索"
+      ],
+      "compresses": [
+        "把离散对象变成连续向量",
+        "语义相近则空间距离也近",
+        "支持相似计算、检索和聚类",
+        "是检索增强生成的召回基础",
+        "同一词在不同上下文中向量可以不同"
+      ],
+      "scene": "要在历史报告或现场文档里按意思查找“类似昨日报表的异常说明”，关键字对不上同义词。可先把文档块做成向量嵌入，按查询向量取最近邻，再交给大模型总结。注意嵌入模型要与语料匹配，不能把相似度分数当成事实本身。",
+      "misconception": "以为向量相近就是事实正确，或把“嵌入”理解成把浏览器嵌进桌面应用（如 JCEF）。向量嵌入只是一种表示：相似不等于真，也需要选对模型和切分；静态词向量也无法理解具体上下文。",
+      "relations": {
+        "related": [
+          {
+            "term": "Retrieval-Augmented Generation",
+            "termZh": "检索增强生成",
+            "note": "检索阶段常用嵌入做语义召回"
+          },
+          {
+            "term": "Context Engineering",
+            "termZh": "上下文工程",
+            "note": "挑选哪些片段进入上下文，常依赖嵌入检索"
+          },
+          {
+            "term": "Hallucination",
+            "termZh": "模型幻觉",
+            "note": "相近文本仍可能被用错，嵌入不能单独消除幻觉"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "One-Hot Encoding",
+            "termZh": "独热编码",
+            "note": "高维稀疏且词与词正交，无法表达相似关系"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Bengio et al.: A Neural Probabilistic Language Model (JMLR, 2003)",
+          "url": "https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf"
+        },
+        {
+          "title": "Mikolov et al.: Efficient Estimation of Word Representations in Vector Space (2013)",
+          "url": "https://arxiv.org/abs/1301.3781"
+        },
+        {
+          "title": "Reimers and Gurevych: Sentence-BERT (EMNLP, 2019)",
+          "url": "https://arxiv.org/abs/1908.10084"
+        }
+      ]
+    }
+  ]
+}
