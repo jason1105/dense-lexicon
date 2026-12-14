@@ -1,0 +1,266 @@
+{
+  "date": "2026-12-14",
+  "words": [
+    {
+      "id": "visual-regression-testing",
+      "term": "Visual Regression Testing",
+      "termZh": "视觉回归测试",
+      "hook": "功能断言全绿，界面也可能已经走样。",
+      "definition": "视觉回归测试是一种界面测试方法：截取页面、组件或报表的渲染结果，与已确认的基线图像逐像素或按感知差异比较，超出容差时提示变化，再由人判断是缺陷还是有意改动。它补充功能断言难以覆盖的布局、样式和渲染问题。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "Web 技术"
+        ],
+        "engineering": [
+          "测试",
+          "前端"
+        ],
+        "cognitive": [
+          "可重复性",
+          "信号与噪声"
+        ],
+        "scenario": [
+          "测试策略",
+          "上线前"
+        ],
+        "level": [
+          "实践"
+        ]
+      },
+      "background": "功能测试和 DOM 断言能确认元素存在、文字正确，却看不出样式错位、遮挡、字体或渲染差异。2012 年前后，PhantomJS 等无头浏览器让自动截图变得廉价，PhantomCSS、BBC News 的 Wraith 等工具把“截图并与基线比较”变成可重复的回归检查，此后进入主流 E2E 测试框架。",
+      "problem": "一次 CSS 或模板改动可能让界面布局错乱、文字溢出或图表渲染异常，而功能断言依然通过。人工逐页比对成本高、容易漏看，需要一种自动发现非预期视觉变化、再交由人确认的检查方式。",
+      "actors": [
+        "James Cryer：2012 年开源 PhantomCSS，推动基于截图的自动化视觉回归测试",
+        "BBC News：开发并在 2013 年开源 Wraith，用两个环境的截图比较发现前端回归",
+        "Microsoft Playwright：在 Playwright Test 中内置截图比较，使视觉检查纳入常规 E2E 测试"
+      ],
+      "evolution": [
+        "2012-11：Cryer 开源 PhantomCSS，用 PhantomJS 截图做视觉回归",
+        "2013-07：BBC News 开源 Wraith，在拉取请求和合并后比较页面截图",
+        "2010s 后半：组件级截图和云端基线审阅服务普及，基线管理成为重点",
+        "2020s：Playwright 等 E2E 框架内置截图断言，视觉比较进入常规测试流程"
+      ],
+      "compresses": [
+        "截图与基线比较，发现非预期外观变化",
+        "补充功能断言看不到的布局和渲染问题",
+        "差异需人工判断：缺陷还是有意改动",
+        "基线必须受控更新，否则会逐渐漂移",
+        "渲染环境要固定，避免误报"
+      ],
+      "scene": "用 Playwright 对 JCEF 客户端里的报告页面做 E2E 测试时，数据断言全部通过，但某次样式改动让表格列宽错位、导出预览被遮挡。给关键报表页加上截图与基线的视觉比较，就能在合并前发现这类问题；基线要按操作系统和浏览器分别保存，并在固定环境中生成。",
+      "misconception": "以为视觉回归测试能取代功能测试，或差异一出现就说明有缺陷。它只检查外观，差异也可能是有意改版；若基线被不加审阅地自动更新，或在不同操作系统、字体环境下比较，就会漏报或产生大量误报。",
+      "relations": {
+        "related": [
+          {
+            "term": "Page Object Model",
+            "termZh": "页面对象模型",
+            "note": "页面对象可封装稳定的截图区域，减少视觉测试维护成本"
+          },
+          {
+            "term": "Flaky Test",
+            "termZh": "不稳定测试",
+            "note": "动画、字体和渲染差异容易让视觉比较时好时坏"
+          },
+          {
+            "term": "Characterization Test",
+            "termZh": "表征测试",
+            "note": "两者都先记录现状作为基线，再检测之后的变化"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Manual Visual Inspection",
+            "termZh": "人工目视检查",
+            "note": "靠人逐页查看，难以在每次变更后重复覆盖"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "James Cryer: Visual regression testing with PhantomCSS (2014)",
+          "url": "https://jamescryer.wordpress.com/2014/11/06/phantomcss/"
+        },
+        {
+          "title": "Playwright: Visual comparisons",
+          "url": "https://playwright.dev/docs/test-snapshots"
+        },
+        {
+          "title": "BBC News: Wraith (GitHub)",
+          "url": "https://github.com/BBC-News/wraith"
+        }
+      ]
+    },
+    {
+      "id": "column-oriented-storage",
+      "term": "Column-Oriented Storage",
+      "termZh": "列式存储",
+      "hook": "分析只读几列时，就别把整行都搬进来。",
+      "definition": "列式存储是一种数据存储方式：把表的每一列单独存放在独立的文件或存储区域中。分析查询只需读取涉及的少数列，同列数据相似也更利于压缩和向量化处理；代价是按行读取或频繁更新单条记录时需要重组多列，因此更适合读多写少的分析负载。",
+      "tags": {
+        "discipline": [
+          "数据库理论"
+        ],
+        "engineering": [
+          "数据访问",
+          "性能"
+        ],
+        "cognitive": [
+          "权衡思维",
+          "信息取舍"
+        ],
+        "scenario": [
+          "性能排查",
+          "架构评审"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "传统关系数据库按行存储，适合一次读写整条记录的事务处理。1970 年代出现转置文件，1985 年 Copeland 与 Khoshafian 提出分解存储模型（DSM）。随着分析和报表查询增多，MonetDB、C-Store、Sybase IQ 等列式系统在 1990 年代到 2000 年代兴起，之后主流数据库厂商也纷纷加入列式引擎。",
+      "problem": "分析查询往往扫描大量记录，却只用到少数几列。按行存储时必须读取整行再丢弃无关列，浪费磁盘和内存带宽；需要一种只读取所需列、并能借助同列相似性高效压缩的存储布局。",
+      "actors": [
+        "George Copeland 与 Setrag Khoshafian：1985 年提出分解存储模型，是列式存储的前身",
+        "Peter Boncz 等（CWI）：研发 MonetDB 及其向量化执行",
+        "Michael Stonebraker 等：研发 C-Store，后来演化为 Vertica",
+        "Sybase：1990 年代推出 Sybase IQ，是最早的商用列式数据库之一"
+      ],
+      "evolution": [
+        "1970s：转置文件出现，按列组织数据的思路开始应用",
+        "1985：Copeland 与 Khoshafian 提出分解存储模型（DSM）",
+        "1996 前后：Sybase IQ 等早期商用列式系统展示压缩列存的分析优势",
+        "2005：C-Store 在 VLDB 发表，推动列式数据库研究",
+        "2013 前后：主流数据库厂商普遍推出列式存储实现"
+      ],
+      "compresses": [
+        "每列单独存储",
+        "分析查询只读所需列",
+        "同列数据相似，压缩率高",
+        "便于向量化批量处理",
+        "按行点查和频繁更新代价较高",
+        "行列存储是负载取舍，不是优劣"
+      ],
+      "scene": "报告组件从业务库按月统计几十万条记录的几个指标，查询却要读出包含大量文本字段的整行，越来越慢。若把这类分析放到列式存储或列式副本（如 ClickHouse、Doris 或数据库的列存引擎）上，只读取参与聚合的列并利用压缩，扫描量会明显下降；但交易型的逐条写入仍应留在行式库。",
+      "misconception": "以为列式存储在所有场景都比行式快，或把“列式存储”与 HBase、Cassandra 的“列族”混为一谈。列式存储擅长扫描少量列的分析查询，按主键读取整行或频繁更新时反而可能更慢；列族是另一种按列分组的数据模型，不等同于列式存储格式。",
+      "relations": {
+        "related": [
+          {
+            "term": "N+1 Query Problem",
+            "termZh": "N+1 查询问题",
+            "note": "数据访问效率问题，但根源在查询次数而非存储布局"
+          },
+          {
+            "term": "Change Data Capture",
+            "termZh": "变更数据捕获",
+            "note": "常用来把行式业务库的变更同步到列式分析库"
+          },
+          {
+            "term": "Command Query Responsibility Segregation",
+            "termZh": "命令查询职责分离",
+            "note": "读写分离后，读侧可以选用适合分析的列式存储"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Row-Oriented Storage",
+            "termZh": "行式存储",
+            "note": "整行连续存放，适合按记录读写的事务负载"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Abadi et al.: The Design and Implementation of Modern Column-Oriented Database Systems (2013)",
+          "url": "https://www.cs.umd.edu/~abadi/papers/abadi-column-stores.pdf"
+        }
+      ]
+    },
+    {
+      "id": "local-first-software",
+      "term": "Local-First Software",
+      "termZh": "本地优先软件",
+      "hook": "本地副本是主数据，服务器只帮你同步。",
+      "definition": "本地优先软件是一组软件设计原则：把用户设备上的本地副本作为数据的主副本，优先使用本地存储和本地网络，服务器只保存辅助同步的次要副本。它希望兼得云应用的多设备协作和传统桌面应用的数据所有权、离线可用与长期可访问。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "分布式系统"
+        ],
+        "engineering": [
+          "架构",
+          "数据一致性"
+        ],
+        "cognitive": [
+          "权衡思维",
+          "边界思维"
+        ],
+        "scenario": [
+          "架构评审",
+          "遗留系统改造"
+        ],
+        "level": [
+          "原则"
+        ]
+      },
+      "background": "传统桌面应用把数据存在本地文件中，用户拥有完整控制权，但协作不便；云应用便于实时协作和跨设备访问，却让服务器成为数据的权威副本，服务不可用或关闭时用户难以继续使用。2019 年，Ink & Switch 的 Kleppmann 等人提出“本地优先软件”，试图兼得两者优点。",
+      "problem": "云应用中任何修改都要经过服务器，断网时难以工作，数据的长期保存和访问受服务方控制；传统本地应用又缺少协作与同步。需要一种架构，让数据以本地为主，同时支持多设备、多用户协作。",
+      "actors": [
+        "Martin Kleppmann：合著者，研究分布式数据同步与 CRDT",
+        "Adam Wiggins：合著者，Heroku 联合创始人",
+        "Peter van Hardenberg 与 Mark McGranaghan：合著者，参与 Ink & Switch 的本地优先原型研究",
+        "Ink & Switch：提出并持续研究本地优先软件的独立研究实验室"
+      ],
+      "evolution": [
+        "1980s-2000s：桌面应用以本地文件为主，用户掌握数据但协作困难",
+        "2000s-2010s：云应用普及，协作便利，但数据权威副本集中在服务器",
+        "2019：Ink & Switch 发表《Local-first software》，提出七项理想",
+        "2020s：CRDT 库和本地优先同步框架发展，相关实践逐步落地"
+      ],
+      "compresses": [
+        "本地副本是主数据，服务器是次要副本",
+        "离线可用，操作不必等待网络",
+        "兼顾协作与数据所有权",
+        "支持长期保存和用户控制",
+        "常用 CRDT 处理并发修改冲突"
+      ],
+      "scene": "把 B/S 系统包装成基于 JCEF 的 C/S 客户端时，若页面仍把所有数据放在远端服务器，断网或现场网络不稳时客户端几乎不可用。可以借鉴本地优先思路，在客户端本地保存报告草稿和配置的主副本，联网后再与服务端同步，并提前设计冲突合并规则。",
+      "misconception": "以为本地优先就是“离线缓存”，或等于完全不需要服务器。离线缓存仍以服务器数据为准；本地优先把本地副本视为主数据，服务器仍然存在，用于跨设备同步和备份，难点在于同步与冲突处理。",
+      "relations": {
+        "related": [
+          {
+            "term": "Eventual Consistency",
+            "termZh": "最终一致性",
+            "note": "本地修改先在本地生效，同步后各副本最终收敛"
+          },
+          {
+            "term": "Cache-Aside",
+            "termZh": "旁路缓存",
+            "note": "缓存只是服务器数据的副本，不是主数据"
+          },
+          {
+            "term": "End-to-End Argument",
+            "termZh": "端到端论证",
+            "note": "把数据控制权放回用户设备这一端"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Cloud-First Architecture",
+            "termZh": "云优先架构",
+            "note": "以服务器上的数据为权威副本，客户端依赖网络访问"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Kleppmann et al.: Local-first software: You own your data, in spite of the cloud (Ink & Switch, 2019)",
+          "url": "https://www.inkandswitch.com/essay/local-first/"
+        },
+        {
+          "title": "Local-first software (ACM Onward! 2019)",
+          "url": "https://dl.acm.org/doi/10.1145/3359591.3359737"
+        }
+      ]
+    }
+  ]
+}
