@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-15",
+  "words": [
+    {
+      "id": "confused-deputy-problem",
+      "term": "Confused Deputy Problem",
+      "termZh": "糊涂副手问题",
+      "hook": "替你办事的程序权限更大，就可能被你借去越权。",
+      "definition": "糊涂副手问题是一类权限混淆漏洞：一个拥有较高权限的程序（副手）接受调用者给出的资源名称去执行操作，却没有区分“自己有权访问”和“调用者有权访问”，结果被调用者借用来读写其本无权访问的资源。根源在于程序凭自身身份天然拥有权限（环境权限），而请求里只带了资源名称。",
+      "tags": {
+        "discipline": [
+          "信息安全"
+        ],
+        "engineering": [
+          "安全",
+          "接口设计"
+        ],
+        "cognitive": [
+          "对抗性思维",
+          "最小权限"
+        ],
+        "scenario": [
+          "安全评审",
+          "接口设计"
+        ],
+        "level": [
+          "问题"
+        ]
+      },
+      "background": "早期分时操作系统按程序运行时的身份判断能否访问文件，程序因此天然继承自身的全部权限。1970 年代末，Tymshare 公司的编译器因这种机制被用户借用来覆盖计费文件。1988 年，Norm Hardy 在《Operating Systems Review》发表《The Confused Deputy》，用这个案例说明只传资源名称、不传权限的设计缺陷，并论证基于能力的授权的必要性。",
+      "problem": "当一个程序同时为调用者服务、又持有调用者没有的权限时，如果它只根据“自己能否访问”来决定是否操作某个由调用者指定的资源，调用者就能指定一个自己无权访问的资源，借程序之手完成越权操作。需要一种方式让执行者知道每次访问依据的是谁的权限。",
+      "actors": [
+        "Norm Hardy：1988 年发表《The Confused Deputy》，命名并分析这一问题",
+        "Tymshare：事件发生的商业分时服务公司，其编译器被用户借用来覆盖计费文件",
+        "能力安全研究者：主张用同时指明对象与访问权限的能力（capability）来避免权限混淆"
+      ],
+      "evolution": [
+        "1970 年代末：Tymshare 的编译器用自身目录写权限，按用户指定的文件名覆盖了计费文件",
+        "1988：Hardy 发表《The Confused Deputy (or why capabilities might have been invented)》",
+        "2000 年代后：Web 中的跨站请求伪造、服务端请求伪造等问题被理解为同类权限混淆",
+        "2010 年代后：云服务中的跨账号角色误用、OAuth 授权等场景也常以糊涂副手来分析"
+      ],
+      "compresses": [
+        "高权限程序被低权限调用者借用",
+        "只传资源名称，不传访问权限",
+        "环境权限让程序天然拥有自身全部权限",
+        "执行者未区分自己与调用者的权限",
+        "能力把对象引用和权限绑定在一起",
+        "接口设计时应明确每次访问代表谁"
+      ],
+      "scene": "基于 JCEF 的 C/S 客户端若向页面暴露“按传入路径读取本地文件”的 Java 桥接接口，而客户端进程能读取用户目录下的配置和凭据，页面中的脚本就可以传入这些路径，借客户端的权限读出本不该暴露的文件。桥接接口应限制可读目录，或只接受由客户端预先发放的文件句柄，而不是因为进程本身有权限就照做。",
+      "misconception": "以为这只是“没校验用户输入”，把文件名过滤干净就能解决。过滤格式并不能判断调用者是否有权访问目标资源；问题在于执行操作的一方用自己的权限替别人办事。正确思路是让每次访问携带调用者的授权，或缩小副手本身的权限。",
+      "relations": {
+        "related": [
+          {
+            "term": "Principle of Least Privilege",
+            "termZh": "最小权限原则",
+            "note": "副手权限越小，被借用时能造成的损失越小"
+          },
+          {
+            "term": "Cross-Site Request Forgery",
+            "termZh": "跨站请求伪造",
+            "note": "浏览器带着用户凭据替恶意页面发请求，是同类混淆"
+          },
+          {
+            "term": "Prompt Injection",
+            "termZh": "提示注入",
+            "note": "智能体被诱导用自身工具权限执行攻击者的意图"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Capability-Based Security",
+            "termZh": "基于能力的安全",
+            "note": "请求必须携带指向具体对象的不可伪造权限凭证"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Norm Hardy: The Confused Deputy (or why capabilities might have been invented), 1988",
+          "url": "http://www.cap-lore.com/CapTheory/ConfusedDeputy.html"
+        }
+      ]
+    },
+    {
+      "id": "llm-as-a-judge",
+      "term": "LLM-as-a-Judge",
+      "termZh": "以大模型为裁判",
+      "hook": "开放式回答没有标准答案时，让强模型按标准打分。",
+      "definition": "以大模型为裁判是一种评估方法：用能力较强的大语言模型，按照给定的评分标准或比较要求，对其他模型或系统生成的开放式回答进行打分、排序或给出理由。它用来近似成本高昂的人工偏好判断，但存在位置、长度、自我偏好等偏差，需要校准并抽样人工复核。",
+      "tags": {
+        "discipline": [
+          "人工智能"
+        ],
+        "engineering": [
+          "AI 工程",
+          "可观测"
+        ],
+        "cognitive": [
+          "信号与噪声",
+          "反馈闭环"
+        ],
+        "scenario": [
+          "AI 辅助编码",
+          "测试策略"
+        ],
+        "level": [
+          "方法"
+        ]
+      },
+      "background": "对话式大模型的回答开放多样，精确匹配、选择题等传统基准难以衡量回答是否符合人类偏好，而人工评审成本高、速度慢。2023 年，UC Berkeley 等机构的 Zheng 等人发表《Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena》，系统研究用强模型充当裁判评估开放式回答的可行性、偏差与缓解办法。",
+      "problem": "开放式生成结果通常没有唯一正确答案，人工逐条评审又昂贵、难以规模化，导致模型、提示词或检索方案的频繁迭代缺少及时的质量反馈。需要一种可扩展、能说明理由，并与人类判断有较高一致性的自动评估方式。",
+      "actors": [
+        "Lianmin Zheng 等：论文作者，来自 UC Berkeley 等机构，系统检验了 LLM-as-a-judge 的效果与局限",
+        "LMSYS：发布 MT-Bench 题目、专家投票和 Chatbot Arena 人类偏好数据",
+        "人工评审者：提供偏好标注，用于衡量模型裁判与人类判断的一致程度"
+      ],
+      "evolution": [
+        "2022：指令对齐后的对话模型涌现，开放式回答的质量评估成为难题",
+        "2023：Zheng 等人发表论文，报告强模型裁判与人类偏好的一致率可超过 80%",
+        "2023：MT-Bench 与 Chatbot Arena 被用来验证模型裁判和人类偏好的一致性",
+        "此后：模型裁判被用于提示词、RAG 和智能体输出的自动评估与回归检查"
+      ],
+      "compresses": [
+        "用强模型评估开放式回答",
+        "近似昂贵的人工偏好判断",
+        "可按评分标准打分或两两比较",
+        "存在位置、长度和自我偏好偏差",
+        "需与人工标注校准并抽样复核",
+        "适合规模化回归评估，不是最终标准"
+      ],
+      "scene": "报告组件若用大模型根据查询结果生成文字解读，单元测试只能断言字段存在，难以判断解读是否忠实于数据、是否遗漏关键指标。可以用另一个模型按预先写好的评分标准，对解读的忠实性和完整性打分，作为提示词或模型更换后的回归检查；同时定期抽取一部分结果由人工复核，确认裁判没有系统性偏差。",
+      "misconception": "以为模型裁判给出的分数就是客观标准答案，分数上升就代表质量一定变好。裁判可能偏好更长的回答、排在特定位置的候选，或偏向与自己风格相似的输出；评分标准含糊或缺少人工抽查时，结论并不可靠。",
+      "relations": {
+        "related": [
+          {
+            "term": "Test Oracle",
+            "termZh": "测试预言",
+            "note": "模型裁判充当开放式输出的一种近似预言"
+          },
+          {
+            "term": "Hallucination",
+            "termZh": "幻觉",
+            "note": "检查生成内容是否忠实于给定资料，是裁判的常见任务"
+          },
+          {
+            "term": "Retrieval-Augmented Generation",
+            "termZh": "检索增强生成",
+            "note": "常用裁判评估回答是否基于检索到的资料"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Human Evaluation",
+            "termZh": "人工评估",
+            "note": "由人直接判断质量，更可靠但成本高、难以规模化"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Zheng et al.: Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (2023)",
+          "url": "https://arxiv.org/abs/2306.05685"
+        }
+      ]
+    },
+    {
+      "id": "architecture-decision-record",
+      "term": "Architecture Decision Record",
+      "termZh": "架构决策记录",
+      "hook": "记下当时为什么这样选，后来的人才不会盲目推翻。",
+      "definition": "架构决策记录（ADR）是一份简短、独立的文档，记录一项具有架构意义的决策：当时的背景、考虑过的方案、做出的选择、理由及其后果，并标明状态。一个项目的全部 ADR 构成决策日志，帮助后来者理解动机，并在条件变化时有依据地重新评估。",
+      "tags": {
+        "discipline": [
+          "软件工程",
+          "决策科学"
+        ],
+        "engineering": [
+          "架构",
+          "研发管理"
+        ],
+        "cognitive": [
+          "决策质量",
+          "隐性成本"
+        ],
+        "scenario": [
+          "架构评审",
+          "设计评审"
+        ],
+        "level": [
+          "实践"
+        ]
+      },
+      "background": "敏捷项目中的架构决策往往在开发过程中逐步做出，而大型设计文档很少有人阅读，也很少保持更新。不了解旧决策动机的人，容易要么盲目接受、要么盲目推翻。2011 年 11 月，Michael Nygard 在 Cognitect 博客发表《Documenting Architecture Decisions》，提出用短小的决策记录保存这些动机。",
+      "problem": "架构选择背后的理由会随人员流动和时间流逝而丢失，团队难以判断某项决定是否仍然成立，维护或改造时可能无意中破坏当初为性能、安全等非功能需求所做的取舍。需要一种轻量、按单项决策组织、能随代码一起演进的记录方式。",
+      "actors": [
+        "Michael Nygard：2011 年撰文提出架构决策记录，并给出背景、决策、状态、后果等结构",
+        "Cognitect：发布该文的公司，Nygard 当时在此任职",
+        "ADR GitHub 组织：整理 ADR 的定义、模板和工具，推动架构决策记录实践"
+      ],
+      "evolution": [
+        "2011-11：Nygard 发表《Documenting Architecture Decisions》，提出 ADR",
+        "2010 年代：团队开始把 ADR 写成 Markdown 文件，与代码一起纳入版本控制",
+        "2016：adr-tools 命令行工具发布，便于用 Markdown 维护决策日志",
+        "2020 年代：ADR 被云厂商架构框架等引用，并扩展到一般设计决策记录"
+      ],
+      "compresses": [
+        "一项架构决策对应一份短文档",
+        "记录背景、选择、理由和后果",
+        "用状态标明提议、采纳、废弃或被取代",
+        "全部记录构成项目的决策日志",
+        "避免对旧决策盲目接受或盲目推翻",
+        "与代码一起版本管理，便于持续更新"
+      ],
+      "scene": "把 B/S 报表系统包装成基于 JCEF 的 C/S 客户端时，团队决定报告导出仍由服务端渲染，而不是在客户端本地生成。若这只在某次会议里口头定下，半年后新成员可能直接改成本地导出。写一份 ADR，记下当时对字体一致性、权限控制和离线需求的权衡，后续才能判断这个决定是否还成立。",
+      "misconception": "以为 ADR 是完整的架构设计说明书，或者写完就归档不动。它只记录单项决策及其理由，不替代设计文档；决策被取代时应更新状态并链接到新记录，而不是改写或删除旧记录，让当时的动机消失。",
+      "relations": {
+        "related": [
+          {
+            "term": "Chesterton's Fence",
+            "termZh": "切斯特顿栅栏",
+            "note": "ADR 写下篱笆为何而立，便于后来者判断能否拆除"
+          },
+          {
+            "term": "Technical Debt",
+            "termZh": "技术债",
+            "note": "记录有意为之的取舍，区分刻意决策与无意欠债"
+          },
+          {
+            "term": "Cognitive Load",
+            "termZh": "认知负荷",
+            "note": "短小的单项记录比庞大文档更容易阅读和维护"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Undocumented Decisions",
+            "termZh": "无记录的决策",
+            "note": "决策只留在当事人记忆或聊天记录中，理由很快丢失"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Michael Nygard: Documenting Architecture Decisions (2011)",
+          "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+        },
+        {
+          "title": "Architectural Decision Records (ADRs)",
+          "url": "https://adr.github.io/"
+        }
+      ]
+    }
+  ]
+}
