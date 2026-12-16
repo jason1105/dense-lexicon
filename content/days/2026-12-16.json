@@ -1,0 +1,268 @@
+{
+  "date": "2026-12-16",
+  "words": [
+    {
+      "id": "fencing-token",
+      "term": "Fencing Token",
+      "termZh": "防护令牌",
+      "hook": "锁过期后，旧持有者的迟到写入要靠编号挡住。",
+      "definition": "防护令牌是锁服务在每次授予锁时发给客户端的单调递增编号。客户端之后的每次写请求都带上这个编号，存储方记录已见过的最大编号，拒绝编号更小的写入。这样即使旧持有者因暂停或网络延迟，在锁已过期、别人已拿到锁之后才发出写入，也会被存储方挡下。",
+      "tags": {
+        "discipline": [
+          "分布式系统"
+        ],
+        "engineering": [
+          "可靠性",
+          "数据一致性"
+        ],
+        "cognitive": [
+          "不变量思维",
+          "失败隔离"
+        ],
+        "scenario": [
+          "并发更新",
+          "线上排障"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "分布式锁常用带过期时间的租约，防止持有者崩溃后锁永远不释放。但进程可能因垃圾回收、缺页或调度而长时间暂停，网络也可能任意延迟请求，租约到期并不意味着旧持有者已经停止写入。2016 年，Martin Kleppmann 发表《How to do distributed locking》，批评 Redis 作者提出的 Redlock 算法，并说明用防护令牌才能让这类锁在正确性要求下变得安全。",
+      "problem": "客户端拿到锁后如果长时间暂停，锁可能过期并被另一个客户端获得。旧客户端恢复后仍以为自己持有锁，继续写入，就会和新的持有者先后覆盖同一份数据。客户端无法可靠判断自己的锁是否仍然有效，因此需要由接收写入的存储方识别并拒绝已经过时的持有者。",
+      "actors": [
+        "Martin Kleppmann：2016 年发表文章，指出租约锁的暂停风险并说明防护令牌的做法",
+        "Salvatore Sanfilippo（antirez）：Redis 作者，提出 Redlock 算法并随后撰文回应 Kleppmann 的批评",
+        "Apache ZooKeeper：其事务 ID 或节点版本号可作为单调递增的防护令牌"
+      ],
+      "evolution": [
+        "租约机制：给锁加上过期时间，避免持有者崩溃后锁永远不释放",
+        "2016：Kleppmann 发表《How to do distributed locking》，指出 Redlock 不生成防护令牌，无法防止迟到写入",
+        "2016：antirez 发表《Is Redlock safe?》回应，引发关于分布式锁安全性的广泛讨论",
+        "此后：防护令牌成为讨论分布式锁正确性时的常用概念，也被用于主从切换等场景"
+      ],
+      "compresses": [
+        "租约到期不等于旧持有者已停止",
+        "进程暂停和网络延迟没有可靠上限",
+        "每次获锁得到更大的单调编号",
+        "存储方拒绝编号变小的写入",
+        "锁服务必须能产生单调编号",
+        "检查与写入之间仍可能失去锁"
+      ],
+      "scene": "Java 服务用 Redis 分布式锁保护同一份报告文件的生成。实例 A 拿到锁后发生长时间 GC，锁过期；实例 B 随后获得锁并写入新文件。A 恢复后继续写，覆盖了 B 的结果。若每次获锁都附带递增令牌，并由写入目标记录已接受的最大令牌，A 携带的旧令牌会被拒绝，这次迟到写入就不会生效。",
+      "misconception": "以为把锁超时设得足够长，或者定时续租，就能避免这个问题。暂停和网络延迟没有可靠上限，延长超时只能降低概率。也有人以为客户端写之前再检查一次锁还在就安全，但检查和写入之间锁仍可能过期。防护必须由接收写入的一方校验令牌。",
+      "relations": {
+        "related": [
+          {
+            "term": "Optimistic Locking",
+            "termZh": "乐观锁",
+            "note": "同样用版本号拒绝过期的更新，但通常只在单个数据库内生效"
+          },
+          {
+            "term": "Lease",
+            "termZh": "租约",
+            "note": "用过期时间避免锁永久占用，但单靠时间无法挡住迟到写入"
+          },
+          {
+            "term": "Split Brain",
+            "termZh": "脑裂",
+            "note": "旧主节点在切换后继续写入，也需要防护令牌来拒绝"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Timeout-Based Lock Safety",
+            "termZh": "依赖超时的锁安全",
+            "note": "假设持有者会在超时前完成操作，暂停时这一假设不成立"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Martin Kleppmann: How to do distributed locking (2016)",
+          "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+        }
+      ]
+    },
+    {
+      "id": "schema-evolution",
+      "term": "Schema Evolution",
+      "termZh": "模式演化",
+      "hook": "数据结构会变，新旧版本还得同时读得懂。",
+      "definition": "模式演化是在消息、接口或存储数据的结构随时间变化时，仍让新旧版本的生产者和消费者能够互相读写的做法。它用兼容性规则约束允许的改动，例如新增带默认值的字段、不复用已删除字段的编号，并可借助模式注册中心在发布新版本前检查这些规则。",
+      "tags": {
+        "discipline": [
+          "分布式系统",
+          "软件工程"
+        ],
+        "engineering": [
+          "消息",
+          "系统集成",
+          "接口设计"
+        ],
+        "cognitive": [
+          "渐进思维",
+          "权衡思维"
+        ],
+        "scenario": [
+          "消息消费",
+          "系统集成",
+          "依赖治理"
+        ],
+        "level": [
+          "实践"
+        ]
+      },
+      "background": "跨服务传递的数据和长期保存的数据，其结构会随着业务变化而改变，而生产者和消费者往往由不同团队维护、无法同时升级。Protocol Buffers 在 Google 内部长期使用，并于 2008 年开源，它用字段编号标识字段，使旧程序可以忽略不认识的新字段。Apache Avro 规定了写入方模式与读取方模式不同时如何解析数据。之后 Kafka 生态中的 Schema Registry 把兼容性检查放到模式注册环节。",
+      "problem": "如果一方修改了数据结构，而另一方仍按旧结构解析，就可能读错字段、丢失数据或直接失败。各服务又难以同时发布，所以需要明确哪些改动是兼容的，哪些会破坏旧版本，并在不兼容的变更进入生产之前发现它，同时安排好升级顺序。",
+      "actors": [
+        "Google：在内部长期使用 Protocol Buffers，并于 2008 年将其开源，用字段编号支持兼容更新",
+        "Apache Avro：定义写入方模式与读取方模式之间的解析规则，使数据能按不同版本的模式读取",
+        "Confluent：提供 Schema Registry，按向后兼容、向前兼容等兼容类型检查新注册的模式版本"
+      ],
+      "evolution": [
+        "2008：Google 开源 Protocol Buffers，字段编号使新增字段不必破坏旧的读取方",
+        "2010 年代：Apache Avro 将模式与数据关联，并规定写入方与读取方模式的解析规则",
+        "2010 年代中期起：Confluent Schema Registry 集中登记 Kafka 消息模式并检查兼容性",
+        "至今：消息队列、RPC 和数据平台普遍用兼容性规则管理数据结构变更"
+      ],
+      "compresses": [
+        "生产者和消费者无法同时升级",
+        "兼容改动与破坏性改动要区分",
+        "向后兼容与向前兼容的升级顺序不同",
+        "字段编号不可复用",
+        "新增字段宜可选或带默认值",
+        "注册新模式前先检查兼容性"
+      ],
+      "scene": "RocketMQ 上的交易监测消息要新增一个字段。如果消费者能忽略未知字段，或新字段有默认值，就可以先升级消费者再升级生产者；如果直接修改字段类型或含义，尚未升级的报告服务会解析失败。发布前按兼容性规则检查消息结构，并约定升级顺序，才能让各服务分开上线。",
+      "misconception": "以为只要用 JSON，多加一个字段旧代码就一定能读。能否兼容取决于解析方式是否忽略未知字段、字段是否必填，以及字段含义是否改变。模式演化也不是禁止修改结构，而是区分兼容改动和不兼容改动，并为后者安排迁移步骤。",
+      "relations": {
+        "related": [
+          {
+            "term": "Semantic Versioning",
+            "termZh": "语义化版本",
+            "note": "用版本号标明接口变更是否破坏兼容"
+          },
+          {
+            "term": "Parallel Change",
+            "termZh": "并行变更",
+            "note": "扩展、迁移、收缩三步让新旧版本共存"
+          },
+          {
+            "term": "Postel's Law",
+            "termZh": "波斯特尔定律",
+            "note": "接收方宽容对待未知字段，有助于兼容演化"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Breaking Change",
+            "termZh": "破坏性变更",
+            "note": "未经兼容性考虑的改动，会让旧的读取方失败或读错"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Confluent: Schema Evolution and Compatibility for Schema Registry",
+          "url": "https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html"
+        },
+        {
+          "title": "Apache Avro 1.11.0 Specification: Schema Resolution",
+          "url": "https://avro.apache.org/docs/1.11.0/spec.html"
+        },
+        {
+          "title": "Protocol Buffers Overview: History and compatibility",
+          "url": "https://protobuf.dev/overview/"
+        }
+      ]
+    },
+    {
+      "id": "cynefin-framework",
+      "term": "Cynefin Framework",
+      "termZh": "Cynefin 框架",
+      "hook": "先分清问题处在哪种情境，再决定怎么行动。",
+      "definition": "Cynefin 框架是一种情境识别方法，按因果关系的清晰程度，把问题所处的情境分为清晰、繁杂、复杂、混沌，以及尚不清楚属于哪一类的混乱。不同情境对应不同的应对顺序：清晰情境套用最佳实践，繁杂情境依靠专家分析，复杂情境先小步试探再观察，混沌情境先行动以稳定局面。",
+      "tags": {
+        "discipline": [
+          "决策科学"
+        ],
+        "engineering": [
+          "研发管理"
+        ],
+        "cognitive": [
+          "决策质量",
+          "边界思维",
+          "系统思维"
+        ],
+        "scenario": [
+          "设计评审",
+          "战略规划"
+        ],
+        "level": [
+          "方法"
+        ]
+      },
+      "background": "Cynefin 是威尔士语，大致指一个人所属、深受其影响的环境。1999 年，Dave Snowden 在 IBM 从事知识管理时开始发展 Cynefin 模型。2003 年，Cynthia Kurtz 与 Snowden 在《IBM Systems Journal》发表论文详细阐述这一框架。2007 年，Snowden 与 Mary E. Boone 在《哈佛商业评论》发表文章，把它介绍给管理者。",
+      "problem": "人们容易用同一种方式处理所有问题，例如都依赖既有流程，或都要求先做充分分析。面对因果关系只能事后看清的复杂问题，套用标准方案往往失效；面对需要立即止损的混沌局面，继续分析又会延误。需要先判断问题所处的情境，再选择与之匹配的决策和行动方式。",
+      "actors": [
+        "Dave Snowden：1999 年在 IBM 开始发展 Cynefin 框架，此后持续研究和推广",
+        "Cynthia Kurtz：IBM 研究者，与 Snowden 合写 2003 年论文，系统阐述框架",
+        "Mary E. Boone：与 Snowden 合写 2007 年《哈佛商业评论》文章，面向领导者介绍各情境",
+        "IBM：框架早期在其知识管理实践中形成，并于 2002 年设立相关研究中心"
+      ],
+      "evolution": [
+        "1999：Snowden 在 IBM 的知识管理研究中提出早期 Cynefin 模型",
+        "2002：IBM 设立 Cynefin 组织复杂性研究中心",
+        "2003：Kurtz 与 Snowden 在《IBM Systems Journal》发表详细论述，当时使用 known、knowable 等名称",
+        "2007：Snowden 与 Boone 在《哈佛商业评论》发表文章，改用 simple、complicated 等名称",
+        "此后：框架被用于战略、公共管理和软件研发中的问题分类与决策"
+      ],
+      "compresses": [
+        "先判断情境，再选择做法",
+        "清晰情境：感知、归类、响应",
+        "繁杂情境：感知、分析、响应",
+        "复杂情境：试探、感知、响应",
+        "混沌情境：行动、感知、响应",
+        "用错方法比没有方法更危险"
+      ],
+      "scene": "报告组件偶发导出失败，日志中的模式比较稳定，可以按排查步骤和专家经验定位，这更接近繁杂情境。若把 B/S 系统包装成基于 JCEF 的 C/S 客户端后，用户操作、渲染性能和现场环境相互影响，事先说不清结果，就不宜一次定下完整方案，而应做小范围试点，根据反馈再调整。",
+      "misconception": "以为 Cynefin 是给问题贴标签的静态分类表，或者复杂就等于困难、繁琐。它区分的是因果关系的性质：繁杂问题可以由专家分析得出答案，复杂问题的因果往往要在行动之后才能看清。把复杂问题当成繁杂问题，会误以为分析充分就能得到唯一正确答案。",
+      "relations": {
+        "related": [
+          {
+            "term": "Wargaming",
+            "termZh": "兵棋推演",
+            "note": "在复杂情境下通过推演探索可能的反应与结果"
+          },
+          {
+            "term": "Inversion",
+            "termZh": "逆向思考",
+            "note": "从失败出发检查方案，适合分析因果关系较清楚的问题"
+          },
+          {
+            "term": "Gall's Law",
+            "termZh": "高尔定律",
+            "note": "复杂系统宜从能运转的简单系统逐步演化而来"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "One-Size-Fits-All Management",
+            "termZh": "一刀切的管理方式",
+            "note": "不区分情境，对所有问题都套用同一种流程或分析方法"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Snowden & Boone: A Leader's Framework for Decision Making, HBR (2007)",
+          "url": "https://hbr.org/2007/11/a-leaders-framework-for-decision-making"
+        },
+        {
+          "title": "The Cynefin Co: The evolution of Cynefin over a decade",
+          "url": "https://thecynefin.co/the-evolution-of-cynefin-over-a-decade/"
+        }
+      ]
+    }
+  ]
+}
