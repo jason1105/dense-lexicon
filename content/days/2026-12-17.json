@@ -1,0 +1,272 @@
+{
+  "date": "2026-12-17",
+  "words": [
+    {
+      "id": "test-double",
+      "term": "Test Double",
+      "termZh": "测试替身",
+      "hook": "用替身换掉依赖，让被测代码能单独、可控地被验证。",
+      "definition": "测试替身是为了测试而替换生产依赖对象的统称，名字借自电影里的替身演员。它包括只用来填参数的 Dummy、有简化可用实现的 Fake、返回预设答案的 Stub、记录调用信息的 Spy，以及预先设定期望调用并在校验阶段检查的 Mock。不同类型解决的是不同问题：控制间接输入，或观察间接输出。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "测试"
+        ],
+        "cognitive": [
+          "边界思维",
+          "依赖方向"
+        ],
+        "scenario": [
+          "测试策略",
+          "代码评审"
+        ],
+        "level": [
+          "模式"
+        ]
+      },
+      "background": "单元测试常依赖其他组件，这些组件可能慢、不稳定、测试环境不可用，或返回难以控制的值，例如系统时钟。2000 年代，xUnit 社区里 stub、mock、fake 等叫法混用。Gerard Meszaros 编写《xUnit Test Patterns》时整理出统一词汇，用 Test Double 作总称，并区分 Dummy、Fake、Stub、Spy、Mock 等类型。Martin Fowler 在 2006 年撰文推广了这套说法。",
+      "problem": "被测代码依赖其他组件时，要么连同依赖一起测，要么把它与依赖隔离开单独测。依赖组件返回的值和抛出的异常属于被测代码的间接输入，难以覆盖所有路径；被测代码对依赖的调用属于间接输出，往往难以观察。此外，依赖可能不可用、太慢或行为不确定，使测试难以稳定重复。",
+      "actors": [
+        "Gerard Meszaros：提出 Test Double 总称，并区分 Dummy、Fake、Stub、Spy、Mock 等类型",
+        "Martin Fowler：2006 年发表文章介绍 Meszaros 的测试替身词汇，推动其在开发者中传播",
+        "xUnit 社区：JUnit 等测试框架的使用者，长期混用 stub、mock、fake 等叫法"
+      ],
+      "evolution": [
+        "早期：单元测试中用 stub、mock、fake 等词指代替换依赖的对象，叫法不统一",
+        "2000 年代：Meszaros 编写《xUnit Test Patterns》，提出 Test Double 总称并细分各种类型",
+        "2006：Fowler 发表《Test Double》，介绍这套词汇",
+        "2007：《xUnit Test Patterns》出版，测试替身成为测试设计中的常用术语",
+        "此后：Mockito 等 Java 模拟框架普及，很多人把所有替身都笼统称为 mock"
+      ],
+      "compresses": [
+        "替换生产依赖以便测试的对象统称",
+        "Dummy 只填参数，不会被使用",
+        "Fake 有简化实现，如内存数据库",
+        "Stub 提供预设的间接输入",
+        "Spy 记录间接输出供事后断言",
+        "Mock 预设期望并校验调用"
+      ],
+      "scene": "Java 报告服务在生成报告后调用消息发送组件通知下游，并依赖系统时钟判断报告是否过期。单元测试里，用固定时间的 Stub 替换时钟，让过期判断可重复；用记录调用的 Spy 替换消息发送组件，在执行后断言它被调用了一次且参数正确。这样测试不依赖真实消息队列，也能覆盖难以触发的分支。",
+      "misconception": "以为测试替身就是 mock，或者 mock 和 stub 只是叫法不同。Stub 主要提供间接输入，测试通常对被测对象的状态或返回值做断言；Mock 预先规定期望的调用，测试校验的是交互行为。过度使用 mock 会让测试和实现细节绑得太紧，重构时即使行为没变，测试也会失败。",
+      "relations": {
+        "related": [
+          {
+            "term": "Dependency Injection",
+            "termZh": "依赖注入",
+            "note": "通过注入替换依赖，使测试替身容易接入被测代码"
+          },
+          {
+            "term": "Hexagonal Architecture",
+            "termZh": "六边形架构",
+            "note": "把外部依赖放在端口之后，便于在测试中换成替身"
+          },
+          {
+            "term": "Flaky Test",
+            "termZh": "不稳定测试",
+            "note": "用替身控制时间、网络等不确定依赖，可减少偶发失败"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Real Dependency Testing",
+            "termZh": "使用真实依赖的测试",
+            "note": "直接依赖真实组件，更接近实际运行，但更慢、更难控制"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Martin Fowler: Test Double (2006)",
+          "url": "https://martinfowler.com/bliki/TestDouble.html"
+        },
+        {
+          "title": "Gerard Meszaros: Using Test Doubles (xUnitPatterns.com)",
+          "url": "http://xunitpatterns.com/Using%20Test%20Doubles.html"
+        }
+      ]
+    },
+    {
+      "id": "gitops",
+      "term": "GitOps",
+      "termZh": "GitOps（以 Git 为源的运维）",
+      "hook": "期望状态写进 Git，由集群里的代理拉取并持续对齐。",
+      "definition": "GitOps 是一种以 Git 仓库作为系统期望状态唯一来源的运维方式。期望状态用声明式配置描述并纳入版本控制，运行在目标环境中的软件代理自动从仓库拉取配置，持续比较实际状态与期望状态，发现偏差就尝试修正。变更通过提交和拉取请求完成，回滚和审计也借助 Git 历史。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "持续交付"
+        ],
+        "cognitive": [
+          "可重复性",
+          "反馈闭环"
+        ],
+        "scenario": [
+          "上线前",
+          "CI 排障"
+        ],
+        "level": [
+          "实践"
+        ]
+      },
+      "background": "Kubernetes 等平台用声明式配置描述期望状态，基础设施即代码也让环境配置可以纳入版本控制。2017 年 8 月，Weaveworks 的 Alexis Richardson 发表《GitOps - Operations by Pull Request》，把他们用 Git 驱动 Kubernetes 运维的做法命名为 GitOps：整个系统状态存放在一个 Git 仓库中，运维变更通过拉取请求完成，差异检测工具发现运行状态与配置不一致时发出告警。",
+      "problem": "直接用命令行或脚本修改线上环境，容易出现没有记录的手工变更，实际运行状态逐渐偏离仓库里的配置，出问题时难以审计和回滚。由 CI 系统从外部推送部署，又需要把集群凭据交给外部系统。GitOps 要解决的是让期望状态可追溯、让偏差能被发现，并让环境自己向期望状态收敛。",
+      "actors": [
+        "Weaveworks：2017 年提出 GitOps 一词，并开发了 GitOps 工具 Flux",
+        "Alexis Richardson：Weaveworks 创始人之一，发表文章阐述以 Git 为事实来源、通过拉取请求进行运维",
+        "CNCF：托管 Flux、Argo 等项目，并推动 OpenGitOps 整理 GitOps 原则"
+      ],
+      "evolution": [
+        "此前：基础设施即代码和声明式配置让环境可以用文件描述并纳入版本控制",
+        "2017：Weaveworks 发表文章，提出 GitOps，强调 Git 作为事实来源和通过拉取请求运维",
+        "此后：Flux、Argo CD 等工具普及，由集群内代理拉取配置并持续协调",
+        "后来：OpenGitOps 发布原则，概括为声明式、版本化且不可变、自动拉取、持续协调四点"
+      ],
+      "compresses": [
+        "Git 仓库是期望状态的唯一来源",
+        "期望状态用声明式配置表达",
+        "变更通过提交和拉取请求进行",
+        "代理从仓库拉取，而不是外部推送",
+        "持续比较实际状态与期望状态",
+        "回滚和审计借助 Git 历史"
+      ],
+      "scene": "团队用 Kubernetes 部署多个 Java 微服务。发布新版本时，不直接执行 kubectl 改镜像，而是在配置仓库里修改镜像版本并提交合并请求，评审通过后由集群内的 Argo CD 或 Flux 拉取并应用。如果有人临时在集群里手动改了配置，协调器会发现偏差并按仓库状态纠正，或者标记为不同步。",
+      "misconception": "以为把配置文件放进 Git 仓库就是 GitOps，或者在 CI 流水线里执行部署命令也算。OpenGitOps 原则要求期望状态是声明式的，并由代理自动拉取、持续协调；只在合并时推送一次，不会发现之后发生的手工变更和状态漂移。",
+      "relations": {
+        "related": [
+          {
+            "term": "Infrastructure as Code",
+            "termZh": "基础设施即代码",
+            "note": "用代码描述环境，是 GitOps 管理期望状态的基础"
+          },
+          {
+            "term": "Continuous Delivery",
+            "termZh": "持续交付",
+            "note": "GitOps 常作为持续交付中部署环节的一种实现方式"
+          },
+          {
+            "term": "Reconciliation Loop",
+            "termZh": "协调循环",
+            "note": "持续比较实际状态与期望状态并修正偏差，是 GitOps 的核心机制"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Manual Configuration Drift",
+            "termZh": "手工变更导致的配置漂移",
+            "note": "直接修改线上环境，变更没有记录，实际状态逐渐偏离预期"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Alexis Richardson: GitOps - Operations by Pull Request (Weaveworks, 2017, archived)",
+          "url": "https://web.archive.org/web/20180107011605/https://www.weave.works/blog/gitops-operations-by-pull-request"
+        },
+        {
+          "title": "OpenGitOps: GitOps Principles v1.0.0",
+          "url": "https://opengitops.dev/"
+        },
+        {
+          "title": "Argo CD Documentation: Declarative GitOps CD for Kubernetes",
+          "url": "https://argo-cd.readthedocs.io/en/stable/"
+        }
+      ]
+    },
+    {
+      "id": "materialized-view",
+      "term": "Materialized View",
+      "termZh": "物化视图",
+      "hook": "把查询结果先算好存起来，读得快，但数据可能不是最新的。",
+      "definition": "物化视图是把查询结果实际存储下来的数据库对象。普通视图在每次查询时根据基表重新计算，物化视图则把连接、筛选或聚合的结果保存成类似表的结构，查询时直接读取。基表变化后，需要刷新物化视图使其与定义一致，刷新可以立即进行，也可以延后进行。",
+      "tags": {
+        "discipline": [
+          "数据库理论"
+        ],
+        "engineering": [
+          "数据访问",
+          "性能"
+        ],
+        "cognitive": [
+          "权衡思维"
+        ],
+        "scenario": [
+          "性能排查"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "关系数据库中的视图是由查询定义的虚拟表，每次访问都要重新对基表执行查询。对于频繁访问、计算代价高的查询，预先保存结果可以明显加快读取。1986 年，José Blakeley、Per-Åke Larson 和 Frank Wm. Tompa 在 SIGMOD 发表《Efficiently Updating Materialized Views》，讨论如何高效维护已物化的视图。后来物化视图被广泛用于数据仓库，Oracle 等数据库提供了物化视图和查询改写功能。",
+      "problem": "报表和统计分析常常要对大量数据做连接和聚合，每次查询都重新计算会很慢，还会占用大量数据库资源。把结果预先算好可以加快读取，但基表更新后，保存的结果会过时。难点在于如何判断哪些更新会影响视图，以及何时、以多大代价刷新，在读取性能、更新开销和数据新鲜度之间取舍。",
+      "actors": [
+        "José Blakeley、Per-Åke Larson、Frank Wm. Tompa：1986 年发表论文，研究如何高效更新物化视图并识别无关更新",
+        "Latha Colby、Inderpal Mumick 等：1996 年发表关于延迟视图维护的算法研究，面向数据仓库等场景",
+        "Oracle：在数据仓库场景中提供物化视图，用于预先计算汇总并支持查询改写"
+      ],
+      "evolution": [
+        "1986：Blakeley、Larson、Tompa 在 SIGMOD 发表《Efficiently Updating Materialized Views》",
+        "1990 年代：数据仓库兴起，物化视图用于预先计算汇总和聚合",
+        "1996：Colby、Mumick 等人研究延迟视图维护，降低维护对更新事务的开销",
+        "此后：Oracle、PostgreSQL 等数据库支持物化视图及其刷新操作"
+      ],
+      "compresses": [
+        "查询结果被实际存储",
+        "用额外存储换取读取性能",
+        "基表更新后结果可能过时",
+        "立即维护与延迟维护的取舍",
+        "全量刷新与增量刷新",
+        "查询改写可自动利用物化视图"
+      ],
+      "scene": "报告组件要按地区、日期汇总交易金额生成统计报表，每次打开都对明细表做多表连接和聚合，查询耗时很长。可以在 MySQL 或数据仓库中预先生成汇总结果表，或在支持物化视图的数据库中创建物化视图，定时或在数据更新后刷新。报表直接读取汇总结果，代价是数据会滞后到最近一次刷新。",
+      "misconception": "以为物化视图和普通视图一样，总是反映基表的最新数据。物化视图保存的是某次计算或刷新时的结果，除非配置了同步维护，否则在下次刷新前可能落后于基表。另一个误区是忽略刷新成本：刷新频率越高，数据越新，但维护开销也越大。",
+      "relations": {
+        "related": [
+          {
+            "term": "Cache-Aside",
+            "termZh": "旁路缓存",
+            "note": "同样用预先保存的结果加快读取，但通常在应用层缓存，失效策略由应用控制"
+          },
+          {
+            "term": "Column-Oriented Storage",
+            "termZh": "列式存储",
+            "note": "面向分析查询的另一种性能优化，常与预聚合一起用于报表场景"
+          },
+          {
+            "term": "Change Data Capture",
+            "termZh": "变更数据捕获",
+            "note": "捕获基表变更，可用于增量更新汇总结果或派生数据"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Virtual View",
+            "termZh": "虚拟视图",
+            "note": "普通视图不存储结果，每次查询时根据基表重新计算，数据总是当前的"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Blakeley, Larson, Tompa: Efficiently Updating Materialized Views, SIGMOD 1986 (DBLP)",
+          "url": "https://www.vldb.org/dblp/db/conf/sigmod/BlakeleyLT86.html"
+        },
+        {
+          "title": "Colby et al.: Algorithms for Deferred View Maintenance, SIGMOD 1996",
+          "url": "https://www.kirusa.com/inderpal/papers/sigmod96PubDeferredVM.pdf"
+        },
+        {
+          "title": "PostgreSQL Documentation: Materialized Views",
+          "url": "https://www.postgresql.org/docs/current/rules-materializedviews.html"
+        },
+        {
+          "title": "Oracle Documentation: Materialized Views",
+          "url": "https://docs.oracle.com/html/A76994_01/mv.htm"
+        }
+      ]
+    }
+  ]
+}
