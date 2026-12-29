@@ -1,0 +1,270 @@
+{
+  "date": "2026-12-29",
+  "words": [
+    {
+      "id": "design-by-contract",
+      "term": "Design by Contract",
+      "termZh": "契约式设计",
+      "hook": "调用者兑现前置条件，提供者兑现后置条件。",
+      "definition": "契约式设计把软件组件之间的责任写成明确、可检查的约束：前置条件规定调用方必须满足什么，后置条件规定实现方在正常完成时保证什么，不变量规定对象在可观察的稳定状态必须保持什么。契约同时服务于设计、实现、断言和测试，让错误更接近责任边界暴露。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "架构",
+          "接口设计",
+          "测试"
+        ],
+        "cognitive": [
+          "不变量思维",
+          "边界思维",
+          "依赖方向"
+        ],
+        "scenario": [
+          "设计评审",
+          "代码评审",
+          "接口设计",
+          "AI 辅助编码"
+        ],
+        "level": [
+          "方法"
+        ]
+      },
+      "background": "面向对象软件的组件越来越多时，接口签名只能描述参数和返回类型，不能表达完整行为。Bertrand Meyer 在 Eiffel 的语言与方法设计中将断言组织为调用方和提供方之间的契约，并于 1992 年发表论文系统阐述前置条件、后置条件和类不变量。",
+      "problem": "一个接口能够编译通过，不代表调用方式合法，也不代表实现满足业务承诺。隐藏的假设会让调用者反复防御性检查，让实现者误判责任，甚至使子类型替换后出现行为不兼容。契约明确哪些输入可接收、哪些结果必须成立、哪些状态永远不能被破坏。",
+      "actors": [
+        "Bertrand Meyer：在 Eiffel 方法中系统阐述契约式设计",
+        "Eiffel 软件生态：将前置条件、后置条件和不变量纳入语言与工具",
+        "组件调用方与实现方：分别承担前置义务和后置保证"
+      ],
+      "evolution": [
+        "1992：Meyer 在 IEEE Computer 刊发 Applying Design by Contract，系统解释组件契约",
+        "其后：契约机制在 Eiffel 编译器和开发工具中持续演进",
+        "现今：其他语言也可用断言、验证器和测试表达同类约束，但支持程度不一"
+      ],
+      "compresses": [
+        "前置条件是调用者的义务",
+        "后置条件是实现者的承诺",
+        "不变量约束可观察的稳定状态",
+        "行为契约比类型签名更完整",
+        "契约违反帮助定位责任边界"
+      ],
+      "scene": "一个 Java 报表任务的状态转换方法要求任务处于待执行状态且调用方有执行资格，成功返回后任务必须处于执行中，并保留唯一任务标识。将前置条件、后置条件和状态不变量写为显式领域规则，在实现和测试中核对，能让 AI 生成的代码更容易评审。",
+      "misconception": "以为契约式设计等于在每层都重复校验请求参数。契约首先划分责任，并描述行为保证；不意味着取消不可信外部输入的校验，也不等于仅靠运行时断言证明所有程序都正确。对象不变量通常在对外可观察的稳定状态成立，不必在实现的每条中间语句都成立。",
+      "relations": {
+        "related": [
+          {
+            "term": "Liskov Substitution Principle",
+            "termZh": "里氏替换原则",
+            "note": "子类型替换要求兼容原契约，而不只是匹配方法签名"
+          },
+          {
+            "term": "Contract Testing",
+            "termZh": "契约测试",
+            "note": "测试可验证交互契约，但并不等同于契约式设计"
+          },
+          {
+            "term": "Information Hiding",
+            "termZh": "信息隐藏",
+            "note": "公开行为契约而不暴露内部实现"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Implicit Assumptions",
+            "termZh": "隐式假设",
+            "note": "让消费者猜测组件承诺而非显式约束"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Bertrand Meyer: Applying Design by Contract, IEEE Computer (1992)",
+          "url": "https://www.kth.se/social/files/59526bfb56be5b4f17000807/meyer-92-contracts.pdf"
+        },
+        {
+          "title": "Eiffel Software: Design by Contract",
+          "url": "https://www.eiffel.com/values/design-by-contract/"
+        }
+      ]
+    },
+    {
+      "id": "token-bucket",
+      "term": "Token Bucket",
+      "termZh": "令牌桶",
+      "hook": "令牌按速率积攒，突发请求用余额买通行权。",
+      "definition": "令牌桶是一种速率控制机制：以固定速率向有限容量的桶补充令牌，每次请求或数据传输按成本消耗令牌。有足够令牌才判定流量合规；不足时可按策略拒绝、延迟或标记。补充速率限制长期平均流量，容量允许一定范围的短时间突发。",
+      "tags": {
+        "discipline": [
+          "控制论",
+          "分布式系统",
+          "数学"
+        ],
+        "engineering": [
+          "可靠性",
+          "性能",
+          "接口设计"
+        ],
+        "cognitive": [
+          "风险控制",
+          "权衡思维",
+          "系统思维"
+        ],
+        "scenario": [
+          "接口设计",
+          "性能排查",
+          "架构评审"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "网络流量管理既要防止长期超额占用资源，又要允许短时突发。1999 年 RFC 2697 用两个令牌桶描述三色流量标记；2002 年 RFC 3290 的附录进一步讨论令牌桶与漏桶模型的用途和符合性。其思想后来也被 API 网关用于请求速率控制。",
+      "problem": "固定时间窗口计数容易在窗口交界处放行大量请求，而严格平滑每个请求又可能浪费空闲容量。系统需要同时表达长期预算和可接受的突发量，让突发在一定范围内通过，同时避免持续过载。",
+      "actors": [
+        "IETF Diffserv 工作：在 RFC 中说明令牌桶计量及相关流量管理模型",
+        "网关与服务端：以令牌余额判断请求是否符合速率限制",
+        "客户端：消耗令牌并处理限流或延迟结果"
+      ],
+      "evolution": [
+        "1999：RFC 2697 描述基于令牌桶的单速率三色标记",
+        "2002：RFC 3290 附录讨论令牌桶、漏桶及符合性",
+        "现今：例如 Amazon API Gateway 将令牌桶应用于请求限流"
+      ],
+      "compresses": [
+        "补充速率决定长期流量预算",
+        "容量决定可积攒的突发预算",
+        "请求到达时按成本消耗令牌",
+        "令牌不足时按策略处理",
+        "多实例共享预算需要一致协调"
+      ],
+      "scene": "Java API 网关对一个租户设置每秒补充 20 个令牌、桶容量 40。空闲后最多可积攒 40 个令牌，因此突发的 40 个请求在模型下可被放行；继续高频访问则受每秒 20 个补充量约束。多节点网关若各有独立计数器，必须明确这是每节点还是全局限额。",
+      "misconception": "以为令牌桶限制的是每个自然秒绝不超过固定请求数。实际上积攒的令牌允许突发；限流是按补充速率和余额判断的。令牌桶也不限制同时执行的请求数，若请求很慢，仍需要并发限制、隔离或背压等互补控制。",
+      "relations": {
+        "related": [
+          {
+            "term": "Backpressure",
+            "termZh": "背压",
+            "note": "背压根据下游处理能力反馈，令牌桶控制预算速率"
+          },
+          {
+            "term": "Thundering Herd",
+            "termZh": "惊群效应",
+            "note": "限流有助于限制同时到达的突发负载"
+          },
+          {
+            "term": "Bulkhead",
+            "termZh": "舱壁隔离",
+            "note": "隔离资源与限制速率可组合控制过载"
+          }
+        ],
+        "opposite": []
+      },
+      "sources": [
+        {
+          "title": "RFC 2697: A Single Rate Three Color Marker (1999)",
+          "url": "https://www.rfc-editor.org/rfc/rfc2697.html"
+        },
+        {
+          "title": "RFC 3290: An Informal Management Model for Diffserv Routers, Appendix A (2002)",
+          "url": "https://www.rfc-editor.org/info/rfc3290/"
+        },
+        {
+          "title": "Amazon API Gateway: Throttle requests to your HTTP APIs",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-throttling.html"
+        }
+      ]
+    },
+    {
+      "id": "structured-outputs",
+      "term": "Structured Outputs",
+      "termZh": "结构化输出",
+      "hook": "把输出形状变成契约，但不要把形状当事实。",
+      "definition": "结构化输出是让语言模型返回符合开发者预先声明的结构约束（例如 JSON Schema）的数据，而非仅生成可解析的 JSON 或自然语言。支持严格模式的实现可通过约束解码等手段限制生成路径，使完成且非拒绝的响应满足所支持的 Schema；应用仍须验证字段语义、业务规则和权限。",
+      "tags": {
+        "discipline": [
+          "人工智能",
+          "软件工程"
+        ],
+        "engineering": [
+          "AI 工程",
+          "接口设计",
+          "系统集成"
+        ],
+        "cognitive": [
+          "边界思维",
+          "风险控制",
+          "不变量思维"
+        ],
+        "scenario": [
+          "AI 辅助编码",
+          "智能体设计",
+          "接口设计",
+          "系统集成"
+        ],
+        "level": [
+          "机制",
+          "实践"
+        ]
+      },
+      "background": "大型语言模型原本生成开放的文本，开发者经常需要解析结果、重试或补齐缺失字段，尤其是在工具调用和数据提取场景中。OpenAI 在 2023 年推出 JSON mode，随后于 2024 年 8 月在 API 中发布 Structured Outputs，以支持开发者定义的 JSON Schema 约束。",
+      "problem": "有效 JSON 只保证语法，不保证字段、类型、枚举或所需属性符合程序约定。模型输出直接传给工具或下游服务时，结构不一致会产生解析失败、错误分支和脆弱的补救逻辑。需要把输出结构变成可机器检查的接口契约，并把语义风险与格式错误分开处理。",
+      "actors": [
+        "OpenAI：2024 年发布面向 API 的 Structured Outputs",
+        "模型服务：按所支持的结构约束生成或返回拒绝、异常等状态",
+        "应用开发者：定义 Schema，并独立核验语义、授权与业务不变量"
+      ],
+      "evolution": [
+        "2023：OpenAI 推出 JSON mode，以改进有效 JSON 生成",
+        "2024-08：OpenAI 发布 Structured Outputs，支持严格工具定义和 JSON Schema 响应",
+        "现今：官方指南强调处理拒绝、未完成响应及业务语义错误"
+      ],
+      "compresses": [
+        "语法合法不等于满足 Schema",
+        "Schema 约束输出形状和类型",
+        "严格模式须处理拒绝与截断",
+        "语义正确仍需业务校验",
+        "结构化输出不等于授权执行"
+      ],
+      "scene": "一个 AI Agent 接收研发需求并输出候选任务对象，其 Schema 限定操作类型、目标服务和风险等级等字段。Java 后端可先反序列化并校验 Schema，再核对任务是否真实存在、操作者是否有权操作以及状态是否允许转换；只有全部通过才进入执行流程。",
+      "misconception": "以为启用结构化输出后，模型就不会幻觉或可以直接执行返回的动作。结构化输出只能约束被支持的结构，不保证字段值真实、符合业务规则或获得授权，而且仍有拒绝、输出不完整和 API 错误等情况。格式契约与业务、权限门禁不能互相替代。",
+      "relations": {
+        "related": [
+          {
+            "term": "Tool Use",
+            "termZh": "工具使用",
+            "note": "结构化参数便于工具调用，但须核验授权和语义"
+          },
+          {
+            "term": "Hallucination",
+            "termZh": "幻觉",
+            "note": "形式正确的输出仍可能包含虚构事实"
+          },
+          {
+            "term": "Schema Evolution",
+            "termZh": "模式演化",
+            "note": "结构契约变化需要考虑消费者兼容性"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Free-form Output",
+            "termZh": "自由文本输出",
+            "note": "不预先限定可机器校验的数据结构"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "OpenAI: Introducing Structured Outputs in the API (2024-08-06)",
+          "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/"
+        },
+        {
+          "title": "OpenAI API: Structured model outputs",
+          "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+        }
+      ]
+    }
+  ]
+}
