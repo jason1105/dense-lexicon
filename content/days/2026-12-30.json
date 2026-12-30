@@ -1,0 +1,273 @@
+{
+  "date": "2026-12-30",
+  "words": [
+    {
+      "id": "sealed-classes",
+      "term": "Sealed Classes",
+      "termZh": "密封类",
+      "hook": "不是禁止继承，而是给继承发白名单。",
+      "definition": "密封类（也包括密封接口）允许类型声明者限制哪些类或接口可以直接继承或实现它。Java 用 sealed 和 permits 描述允许的直接子类型，子类型再选择 final、sealed 或 non-sealed 等适用声明表达其后续扩展策略。它让领域类型的可能分支成为可由编译器检查的设计约束。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "架构",
+          "接口设计"
+        ],
+        "cognitive": [
+          "边界思维",
+          "不变量思维"
+        ],
+        "scenario": [
+          "设计评审",
+          "代码评审",
+          "AI 辅助编码"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "Java 的普通公开类型支持开放继承，final 则彻底禁止继承，但在描述有限的领域变体时需要中间选择。OpenJDK 通过 JEP 360 在 Java 15 首次预览密封类，经历 Java 16 的第二次预览后，在 Java 17 通过 JEP 409 正式提供。",
+      "problem": "当业务结果只允许几个已知类型时，开放接口允许任意新增实现，可能让处理逻辑漏掉分支；用单个带大量可空字段的对象表示所有可能性，又容易制造不合法的组合。密封类型把可直接扩展的范围显式地写进类型系统。",
+      "actors": [
+        "OpenJDK：通过 JEP 360、397、409 演进密封类型",
+        "Java 编译器和 JVM：按语言及运行时规则检查允许的子类型",
+        "领域模型设计者：决定哪些分支封闭、哪些允许继续开放扩展"
+      ],
+      "evolution": [
+        "2020：Java 15 以 JEP 360 引入密封类预览",
+        "2021：Java 16 以 JEP 397 再次预览并细化规则",
+        "2021：Java 17 以 JEP 409 将密封类正式纳入语言"
+      ],
+      "compresses": [
+        "显式限制直接子类型",
+        "在开放继承与 final 之间选择",
+        "用不同类型表达有限领域变体",
+        "封闭范围取决于后续子类型声明",
+        "编译器能检查扩展约束"
+      ],
+      "scene": "Java 17 后端可用 sealed interface 表达校验结果，允许 Success、Rejected、NeedsReview 三种 record 实现；每种结果只携带本分支所需字段。新增第四种领域结果时必须修改许可层次，并相应更新处理逻辑和测试，而不是在一个 DTO 中不断添加可空字段。",
+      "misconception": "以为密封类等于 final 类，或者自动保证整个继承树永远有限。密封类允许指定的直接子类型；若某个子类型声明 non-sealed，其后代仍可继续扩展。密封也不自动保证对象不可变或业务规则正确；Java 17 的 switch 模式匹配仍是预览功能。",
+      "relations": {
+        "related": [
+          {
+            "term": "Information Hiding",
+            "termZh": "信息隐藏",
+            "note": "限制扩展面与隐藏易变实现是互补的设计选择"
+          },
+          {
+            "term": "Liskov Substitution Principle",
+            "termZh": "里氏替换原则",
+            "note": "许可子类型仍必须遵守父类型的行为契约"
+          },
+          {
+            "term": "Design by Contract",
+            "termZh": "契约式设计",
+            "note": "类型限制和行为保证可以一起表达设计约束"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Open Inheritance",
+            "termZh": "开放继承",
+            "note": "在访问和语言规则允许时不限定直接扩展者名单"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Oracle Java SE 17 Language Updates: Sealed Classes",
+          "url": "https://docs.oracle.com/en/java/javase/17/language/sealed-classes-and-interfaces.html"
+        },
+        {
+          "title": "Oracle Java SE 17: Java Language Changes (JEP 360, 397, 409)",
+          "url": "https://docs.oracle.com/en/java/javase/17/language/java-language-changes-release.html"
+        }
+      ]
+    },
+    {
+      "id": "vector-clock",
+      "term": "Vector Clock",
+      "termZh": "向量时钟",
+      "hook": "不问几点发生，问每个参与者走到了哪一步。",
+      "definition": "向量时钟用一组逻辑计数器表达分布式事件的因果顺序，典型算法为每个进程分配一个分量，本地事件推进自己的计数，收消息时逐分量取最大值并推进本地计数。两个时间戳若逐分量不大于且至少一个严格小于，则前者因果先于后者；若互有较大分量，则事件并发。",
+      "tags": {
+        "discipline": [
+          "分布式系统",
+          "并发计算"
+        ],
+        "engineering": [
+          "数据一致性",
+          "可靠性"
+        ],
+        "cognitive": [
+          "不变量思维",
+          "系统思维",
+          "权衡思维"
+        ],
+        "scenario": [
+          "并发更新",
+          "架构评审",
+          "事件驱动设计"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "在异步分布式系统中，节点无法依赖同一物理时钟建立完整因果链。Lamport 在 1978 年研究逻辑时间及先行关系；Fidge 与 Mattern 在 1988 年前后独立提出向量形式的逻辑时间。Mattern 的相关论文发表于 1988 年研讨会及 1989 年文集。",
+      "problem": "两台机器分别修改同一份数据时，仅比较墙上时钟或单一版本号，可能把并发修改误判为先后关系并覆盖其中一个。系统需要能识别已知因果前序和互不可比的并发事件，将真正的冲突交给业务策略处理。",
+      "actors": [
+        "Colin J. Fidge：独立研究保持事件偏序的时间戳",
+        "Friedemann Mattern：提出向量时间及其分布式全局状态应用",
+        "Amazon Dynamo 团队：在 2007 年论文中描述基于向量时钟的数据版本冲突识别"
+      ],
+      "evolution": [
+        "1978：Lamport 发表关于逻辑时钟及事件顺序的论文",
+        "1988–1989：Fidge 和 Mattern 独立阐述向量形式的逻辑时间",
+        "2007：Amazon Dynamo 论文描述通过向量时钟识别对象版本的并行分支与因果前序"
+      ],
+      "compresses": [
+        "每个参与者有一个逻辑计数分量",
+        "消息传播更新对其他进程的知识",
+        "分量偏序揭示因果前序",
+        "互不可比表示并发",
+        "识别冲突不等于解决冲突"
+      ],
+      "scene": "两个地区离线更新同一份泛化配置，版本向量分别为 [2,1] 和 [1,2]。它们互不可比，不应仅按更新时间覆盖其中一份。若形成一个已知双方历史的后续版本 [3,2]，则它支配两个版本；冲突字段仍需按领域规则合并或交人工处理。",
+      "misconception": "以为把向量所有分量求和即可得到真实发生顺序，或者有了向量时钟便自动实现强一致。求和会丢失并发信息；向量时钟描述因果关系，不提供物理时间或事务互斥，也不能替应用决定哪一份并发修改正确，参与者增加还可能增大元数据。",
+      "relations": {
+        "related": [
+          {
+            "term": "Happens-Before",
+            "termZh": "先行发生",
+            "note": "向量时钟能编码分布式事件的因果偏序"
+          },
+          {
+            "term": "Eventual Consistency",
+            "termZh": "最终一致性",
+            "note": "副本收敛前可利用版本因果信息识别冲突"
+          },
+          {
+            "term": "Optimistic Locking",
+            "termZh": "乐观锁",
+            "note": "都可用于版本检测，但通常的单版本乐观锁不编码因果偏序"
+          }
+        ],
+        "opposite": []
+      },
+      "sources": [
+        {
+          "title": "Friedemann Mattern: Virtual Time and Global States of Distributed Systems (1989)",
+          "url": "https://pages.cs.wisc.edu/~remzi/Classes/739/Papers/mattern89.pdf#page=1"
+        },
+        {
+          "title": "Distributed Systems: Chapter 5, Time, Clocks, and Synchronization (Caltech course material)",
+          "url": "https://www.cds.caltech.edu/~murray/courses/cs142/fa19/sivilotti-distributed_systems.pdf#page=65"
+        },
+        {
+          "title": "DeCandia et al.: Dynamo: Amazon's Highly Available Key-value Store (2007), Section 4.4",
+          "url": "https://cdn.amazon.science/ac/1d/eb50c4064c538c8ac440ce6a1d91/dynamo-amazons-highly-available-key-value-store.pdf#page=1"
+        }
+      ]
+    },
+    {
+      "id": "model-context-protocol",
+      "term": "Model Context Protocol",
+      "termZh": "模型上下文协议",
+      "hook": "像给 AI 工具接标准插头，但插头不是通行证。",
+      "definition": "模型上下文协议（MCP）是连接大模型应用与外部数据或工具的开放协议。它以 JSON-RPC 2.0 消息在宿主应用所管理的客户端与服务器之间通信，通过初始化和能力协商发现双方支持的功能；服务器可提供工具、资源和提示模板等能力。授权与业务执行约束仍需由实现方保障。",
+      "tags": {
+        "discipline": [
+          "人工智能",
+          "软件工程"
+        ],
+        "engineering": [
+          "AI 工程",
+          "系统集成",
+          "接口设计",
+          "安全"
+        ],
+        "cognitive": [
+          "边界思维",
+          "依赖方向",
+          "最小权限"
+        ],
+        "scenario": [
+          "智能体设计",
+          "系统集成",
+          "AI 辅助编码",
+          "安全评审"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "早期 AI 应用接入文件、代码仓库或业务服务时，常为不同工具分别开发适配器。受语言服务器协议的标准化思想启发，Anthropic 于 2024 年 11 月发布开源 MCP，让工具与宿主应用围绕一套协议集成，而不是要求每对应用和数据源独立约定接口。",
+      "problem": "多个编码助手接入同一组工具时，如果每个产品都设计不同的工具描述、调用格式和会话协议，适配、版本升级和权限审计的成本会迅速上升。需要共享交互协议，同时让服务访问的真实能力和授权责任保持清晰。",
+      "actors": [
+        "David Soria Parra 和 Justin Spahr-Summers：在 Anthropic 创建 MCP",
+        "宿主应用及 MCP 客户端：管理连接、能力协商与操作控制",
+        "MCP 服务器：以协议暴露特定工具、资源或提示模板"
+      ],
+      "evolution": [
+        "2024-11：Anthropic 开源发布 MCP，提供规范、SDK 和示例服务器",
+        "2025-06：2025-06-18 版规范描述基础协议、服务器及客户端能力，并明确安全与用户控制原则"
+      ],
+      "compresses": [
+        "统一外部工具及上下文接入协议",
+        "宿主管理客户端和服务器连接",
+        "初始化时协商可支持的能力",
+        "工具、资源、提示是不同原语",
+        "协议互操作不等于权限互通"
+      ],
+      "scene": "一个 Java 项目为测试报告和任务查询提供只读 MCP 工具，不同编码助手可通过各自支持的 MCP 客户端接入。若未来增加发布工具，应单独设计认证、最小权限、审核和操作审计，而不是因助手已连接报告查询服务器便允许它执行部署。",
+      "misconception": "以为接入 MCP 就自动拥有外部系统所有权限，或不同客户端之间一定能复用整套功能。MCP 统一交互形式，具体能力取决于双方实现和协商结果；宿主仍须处理授权、数据边界和不可信工具返回内容，服务器也应执行自身业务权限检查。",
+      "relations": {
+        "related": [
+          {
+            "term": "Tool Use",
+            "termZh": "工具调用",
+            "note": "MCP 是工具接入的标准之一，而工具调用不限于 MCP"
+          },
+          {
+            "term": "Context Engineering",
+            "termZh": "上下文工程",
+            "note": "MCP 提供上下文来源之一，仍需选择应进入模型的信息"
+          },
+          {
+            "term": "Principle of Least Privilege",
+            "termZh": "最小权限原则",
+            "note": "统一接入协议不能替代按需授权"
+          },
+          {
+            "term": "Prompt Injection",
+            "termZh": "提示词注入",
+            "note": "来自外部工具或资源的文本须按不可信数据处理"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Bespoke Integration",
+            "termZh": "定制集成",
+            "note": "为不同宿主与服务单独约定连接及调用协议"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Anthropic: Introducing the Model Context Protocol (2024-11-25)",
+          "url": "https://www.anthropic.com/news/model-context-protocol"
+        },
+        {
+          "title": "Model Context Protocol: Architecture (2024-11-05 specification)",
+          "url": "https://modelcontextprotocol.io/specification/2024-11-05/architecture"
+        },
+        {
+          "title": "Model Context Protocol: Specification (2025-06-18)",
+          "url": "https://modelcontextprotocol.io/specification/2025-06-18"
+        }
+      ]
+    }
+  ]
+}
