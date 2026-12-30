@@ -1,0 +1,118 @@
+name: Production verify
+run-name: Production verify · ${{ github.sha }}
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-verify.yml'
+      - 'scripts/production-smoke.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: read
+
+jobs:
+  # Exercise the same assertions against a real production build before merging
+  # changes to the verifier. Never give a pull request a write-capable token.
+  smoke-contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+      - run: npm ci
+      - run: npm run build
+      - name: Verify local production build
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./node_modules/.bin/next start -H 127.0.0.1 -p 3000 > "${RUNNER_TEMP}/dense-next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:3000/index.json > /dev/null; then
+              python scripts/production-smoke.py --base-url http://127.0.0.1:3000 --attempts 1
+              exit 0
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then
+              cat "${RUNNER_TEMP}/dense-next.log"
+              exit 1
+            fi
+            sleep 2
+          done
+          cat "${RUNNER_TEMP}/dense-next.log"
+          echo 'Local production server did not become ready' >&2
+          exit 1
+
+  # This is a post-merge check; do not configure it as a pre-merge required
+  # check or a pre-deployment Vercel gate, since it waits for deployment.
+  smoke-production:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Wait for deployment of this exact commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current_main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$current_main" != "$GITHUB_SHA" ]]; then
+            echo "Main advanced to $current_main; this run must not claim production verification." >&2
+            exit 1
+          fi
+          for i in {1..40}; do
+            state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses?per_page=100" --jq '[.[] | select(.context == "Vercel")][0].state // "missing"')"
+            echo "Vercel for $GITHUB_SHA: $state (poll $i/40)"
+            case "$state" in
+              success) exit 0 ;;
+              failure|error) exit 1 ;;
+              pending|missing) sleep 10 ;;
+              *) echo "Unrecognized Vercel state: $state" >&2; exit 1 ;;
+            esac
+          done
+          echo 'Timed out waiting for Vercel deployment' >&2
+          exit 1
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+      - name: Verify public production domain
+        run: python scripts/production-smoke.py
+      - name: Confirm main did not advance during verification
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current_main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$current_main" != "$GITHUB_SHA" ]]; then
+            echo "Main advanced during verification; check the newer run." >&2
+            exit 1
+          fi
+          echo "Verified production content against main commit $GITHUB_SHA"
