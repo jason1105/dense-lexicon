@@ -1,0 +1,274 @@
+{
+  "date": "2026-12-31",
+  "words": [
+    {
+      "id": "keyset-pagination",
+      "term": "Keyset Pagination",
+      "termZh": "键集分页",
+      "hook": "像夹书签：记住上一页末尾，而不是每次从第一页数起。",
+      "definition": "键集分页（又称 Seek-based Pagination）以稳定排序中的上一批末尾键值为边界，用 WHERE 条件和 LIMIT 取下一批，而不是用 OFFSET 跳过前面的记录。排序键需能唯一确定位置，例如创建时间加主键；与排序匹配的索引能帮助数据库减少扫描。",
+      "tags": {
+        "discipline": [
+          "数据库理论",
+          "软件工程"
+        ],
+        "engineering": [
+          "数据访问",
+          "性能",
+          "接口设计"
+        ],
+        "cognitive": [
+          "权衡思维",
+          "不变量思维"
+        ],
+        "scenario": [
+          "接口设计",
+          "性能排查",
+          "代码评审"
+        ],
+        "level": [
+          "模式"
+        ]
+      },
+      "background": "传统分页按页号计算 OFFSET，易于随机跳页，但深页可能越来越昂贵。随着数据库结果集越来越大，按有序键续读的方案成为常见实践。Spring Data 在 2023.0 版本中加入 Scroll API，直接支持键集与偏移量滚动。",
+      "problem": "一个日志列表已经翻到很深的位置，每请求一页都可能重复扫描大量早期数据；如果前面的记录在两次查询之间被删除，偏移位置还可能移动而漏掉记录。键集分页让下一次查询从已知的排序边界继续。",
+      "actors": [
+        "数据库查询优化器：利用适当索引定位排序边界",
+        "Spring Data 团队：提供键集滚动与 ScrollPosition 抽象",
+        "接口设计者：定义稳定排序、游标格式及过滤条件约束"
+      ],
+      "evolution": [
+        "2023-03：Spring Data 2023.0 里程碑发布新的 Scroll API，支持偏移和键集分页",
+        "2023-05：Spring Data 2023.0 GA 在 JPA、MongoDB 与 Neo4j 提供两类滚动机制"
+      ],
+      "compresses": [
+        "按末尾键值而非行号续读",
+        "排序需唯一且稳定",
+        "索引应匹配查询过滤和排序",
+        "适合顺序浏览而非任意跳页",
+        "游标不等于跨请求一致性快照"
+      ],
+      "scene": "Java 后端的审计列表按 created_at、id 倒序排列。首次取 50 条，下一次用上一批末尾的时间和 ID 构造严格小于边界的查询；按实际过滤条件建立合适索引。若用户必须跳到第 100 页，则另行考虑偏移分页或预计算定位点。",
+      "misconception": "以为所有使用 cursor 参数的接口都采用键集分页，或用了键集就能获得固定快照。游标也可以封装 OFFSET；若记录排序键在浏览期间发生变化，仍可能重复或遗漏。排序不唯一、索引不匹配也会损害正确性或性能。",
+      "relations": {
+        "related": [
+          {
+            "term": "Multiversion Concurrency Control",
+            "termZh": "多版本并发控制",
+            "note": "需要跨分页保持一致视图时，另行设计快照机制"
+          },
+          {
+            "term": "Materialized View",
+            "termZh": "物化视图",
+            "note": "可在另一层预计算读路径，但不替代正确的分页边界"
+          },
+          {
+            "term": "Tail Latency",
+            "termZh": "尾延迟",
+            "note": "减少深页重复扫描有助于控制慢查询"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Offset Pagination",
+            "termZh": "偏移量分页",
+            "note": "按跳过的记录数确定分页位置，便于随机跳页"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Spring Blog: Spring Data 2023.0 milestone release (2023-03-20)",
+          "url": "https://spring.io/blog/2023/03/20/spring-data-2023-0-m1-and-service-release-2022-0-4-2021-2-10-released/"
+        },
+        {
+          "title": "Spring Blog: Spring Data 2023.0 goes GA (2023-05-12)",
+          "url": "https://spring.io/blog/2023/05/12/spring-data-2023-0-goes-ga/"
+        },
+        {
+          "title": "Spring Data Reference: Scrolling using Keyset-Filtering",
+          "url": "https://docs.spring.io/spring-data/keyvalue/reference/data-commons/repositories/scrolling.html"
+        },
+        {
+          "title": "Microsoft Learn: Pagination - EF Core",
+          "url": "https://learn.microsoft.com/en-us/ef/core/querying/pagination?source=recommendations"
+        }
+      ]
+    },
+    {
+      "id": "prompt-caching",
+      "term": "Prompt Caching",
+      "termZh": "提示词缓存",
+      "hook": "像复用已读书页：同一段开头不必每次重新算。",
+      "definition": "提示词缓存是在模型推理服务中复用重复输入的预填充计算结果。以常见的前缀缓存为例，服务保存符合条件的输入前缀对应的中间状态（如 KV 张量），后续请求命中相同前缀时可复用这些状态，减少重复计算及潜在的输入费用，但仍要处理新输入并生成新输出。",
+      "tags": {
+        "discipline": [
+          "人工智能",
+          "软件工程"
+        ],
+        "engineering": [
+          "AI 工程",
+          "性能",
+          "可观测"
+        ],
+        "cognitive": [
+          "隐性成本",
+          "信息取舍",
+          "权衡思维"
+        ],
+        "scenario": [
+          "智能体设计",
+          "AI 辅助编码",
+          "性能排查"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "编码助手与多轮智能体常反复发送相同的开发规则、工具定义与对话历史，推理服务若每次重新计算长输入，会产生额外延迟和资源开销。2024 年起，OpenAI 和 Anthropic 等公开提供面向 API 用户的提示词缓存能力。",
+      "problem": "多次调用模型时，静态项目说明可能占据输入的大部分。即使每次只追加一句新指令，重复输入的处理成本仍可能累积。缓存通过重用匹配前缀的计算状态，避免部分重复工作；但命中受模型、配置、有效期及输入顺序影响。",
+      "actors": [
+        "模型服务商：实现缓存资格、匹配、存储与计费策略",
+        "智能体开发者：组织稳定前缀并将易变内容放在后面",
+        "用量监控系统：记录缓存命中、写入及实际费用"
+      ],
+      "evolution": [
+        "2024-10：OpenAI 宣布在 API 中提供自动提示词缓存",
+        "2024-12：Anthropic 公布提示词缓存正式可用（GA）"
+      ],
+      "compresses": [
+        "复用输入前缀的计算状态",
+        "相似语义不保证精确前缀命中",
+        "缓存写入也可能有成本",
+        "新输入和输出仍需处理",
+        "以实际缓存用量验证收益"
+      ],
+      "scene": "编码助手反复分析同一 Java 服务时，将稳定的项目规范和工具定义置于可缓存前缀，任务要求、最新 diff 和测试结果放在其后。对比同样任务的缓存读取、写入、输出用量和延迟，再决定是否值得长期保留长前缀。",
+      "misconception": "以为提示词缓存会记住模型的答案、缩短上下文长度或让所有 Token 免费。缓存通常复用输入计算状态，不等于响应缓存，也不消除上下文占用与输出费用；不同模型和服务的缓存边界、保留时间、价格及共享范围也可能不同。",
+      "relations": {
+        "related": [
+          {
+            "term": "Context Engineering",
+            "termZh": "上下文工程",
+            "note": "通过组织稳定和易变的上下文提高可复用性"
+          },
+          {
+            "term": "Cache-Aside",
+            "termZh": "旁路缓存",
+            "note": "同属避免重复计算的思路，但缓存对象与管理层不同"
+          },
+          {
+            "term": "In-Context Learning",
+            "termZh": "上下文学习",
+            "note": "可复用输入中的示例计算，但模型仍按当前上下文推理"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Uncached Prefill",
+            "termZh": "无缓存预填充",
+            "note": "每次请求重新计算未命中缓存的输入部分"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "OpenAI: Prompt Caching in the API (2024-10-01)",
+          "url": "https://openai.com/index/api-prompt-caching/"
+        },
+        {
+          "title": "OpenAI API documentation: Prompt caching",
+          "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+        },
+        {
+          "title": "Anthropic: Prompt caching with Claude (GA update 2024-12-17)",
+          "url": "https://claude.com/resources/articles/prompt-caching?_bhlid=f0805574f947f46c39209d9418d4e3b4769168c1"
+        }
+      ]
+    },
+    {
+      "id": "pareto-principle",
+      "term": "Pareto Principle",
+      "termZh": "帕累托原则",
+      "hook": "先找撬动多数结果的少数杠杆，而不是机械砍掉八成。",
+      "definition": "帕累托原则又称二八法则（80/20 Rule）：在许多实际问题中，少数因素贡献了大部分可测量结果。它是一种经验性的优先级思路，而不是要求每组数据严格符合 80% 与 20% 的数学定律。可用帕累托图按贡献从高到低排序，并结合累计比例识别值得优先调查的因素。",
+      "tags": {
+        "discipline": [
+          "决策科学",
+          "经济学",
+          "组织行为学"
+        ],
+        "engineering": [
+          "研发管理",
+          "风险分析",
+          "性能"
+        ],
+        "cognitive": [
+          "信息取舍",
+          "决策质量",
+          "权衡思维"
+        ],
+        "scenario": [
+          "战略规划",
+          "项目启动",
+          "事故复盘",
+          "性能排查"
+        ],
+        "level": [
+          "原则"
+        ]
+      },
+      "background": "19 世纪末，经济学家 Vilfredo Pareto 研究财富分布的不均匀性。20 世纪 50 年代初，质量管理专家 Joseph Juran 将少数因素贡献大量结果的思想引入质量管理，并以帕累托命名。其重点是识别影响最大的少数因素，而非把比例当作固定规律。",
+      "problem": "团队面对一长串问题时容易平均分配资源，或凭印象不断打磨低价值细节。先明确目标及评价尺度，测量各因素对成本、时间或缺陷等结果的贡献，再排序，能使改进更聚焦。安全、合规和重大损失风险还需单独约束。",
+      "actors": [
+        "Vilfredo Pareto：研究财富分布的不均匀性",
+        "Joseph Juran：将该思路推广到质量管理并命名",
+        "质量与工程团队：通过数据分组、排序与累计贡献定位优先项"
+      ],
+      "evolution": [
+        "19 世纪末：Pareto 研究经济分布中的集中现象",
+        "20 世纪 50 年代初：Juran 将少数因素主导质量结果的思想概括为帕累托原则",
+        "2019：Juran Institute 发布指南，强调以事实和数据识别关键少数"
+      ],
+      "compresses": [
+        "先明确要优化的结果和度量",
+        "按真实贡献识别关键少数",
+        "累计占比不必恰好是八成",
+        "频率低不代表严重度低",
+        "优先处理不等于永久丢弃其余事项"
+      ],
+      "scene": "一个 AI 研发团队按任务阶段记录 Token 成本、返工次数和实际交付价值，发现少数反复评审环节占大部分消耗。先缩短这些循环并设可演示的验收点；权限越界、数据一致性等风险则保留为不可省略的门禁，不能仅按频次淘汰。",
+      "misconception": "以为二八原则证明任意砍掉 20% 或 80% 的需求就一定能交付大部分价值，或者所有问题的贡献比例都固定。必须测量实际分布，考虑严重度、依赖与改进成本；诸如越权和数据丢失的低频高影响风险不能因次数少被忽略。",
+      "relations": {
+        "related": [
+          {
+            "term": "Theory of Constraints",
+            "termZh": "约束理论",
+            "note": "约束理论寻找限制整体吞吐量的瓶颈，二八法则寻找高贡献因素"
+          },
+          {
+            "term": "Goodhart's Law",
+            "termZh": "古德哈特定律",
+            "note": "贡献度量成为目标后仍要防止指标失真"
+          },
+          {
+            "term": "Law of Triviality",
+            "termZh": "帕金森琐碎定律",
+            "note": "防止大量注意力被低价值细节吸引"
+          }
+        ],
+        "opposite": []
+      },
+      "sources": [
+        {
+          "title": "Juran Institute: Pareto Principle (80/20 Rule) & Pareto Analysis Guide (2019-03-12)",
+          "url": "https://www.juran.com/blog/a-guide-to-the-pareto-principle-80-20-rule-pareto-analysis/"
+        },
+        {
+          "title": "ASQ: What is a Pareto Chart?",
+          "url": "https://asq.org/quality-resources/pareto"
+        }
+      ]
+    }
+  ]
+}
