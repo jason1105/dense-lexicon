@@ -1,0 +1,267 @@
+{
+  "date": "2027-01-01",
+  "words": [
+    {
+      "id": "record-classes",
+      "term": "Record Classes",
+      "termZh": "记录类",
+      "hook": "用一行声明数据形状，让编译器代劳重复代码。",
+      "definition": "Java 的 record 是一种专门描述数据聚合的类：组件列表定义其状态，编译器据此生成访问器、规范构造器及 equals、hashCode、toString 等成员。组件字段为 final，record 类本身隐式为 final；它提供浅层不可变性，仍可在构造器中校验和规范化数据。",
+      "tags": {
+        "discipline": [
+          "软件工程"
+        ],
+        "engineering": [
+          "架构",
+          "接口设计"
+        ],
+        "cognitive": [
+          "不变量思维",
+          "信息取舍"
+        ],
+        "scenario": [
+          "代码评审",
+          "接口设计",
+          "遗留系统改造"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "传统 Java 数据载体往往需要反复声明字段、构造器、访问器和基于值的比较逻辑，增减字段时容易漏改。Java 14 引入 record 预览功能，经过第二次预览后在 Java 16 正式定型，强调清楚表达数据而不仅是减少样板代码。",
+      "problem": "一个只有若干业务参数的 DTO 却包含许多重复方法，不仅遮住真实的数据结构，也容易出现 equals 与 hashCode 不一致、构造器漏校验等问题。record 将组件声明与默认数据语义绑定，降低这类维护负担。",
+      "actors": [
+        "OpenJDK 项目：通过 JEP 359、384、395 逐步引入并定型记录类",
+        "Java 编译器：根据组件声明生成相应的构造器、访问器和默认方法",
+        "应用开发者：为值对象和数据载体定义边界、校验规则及引用组件的防御性复制"
+      ],
+      "evolution": [
+        "2020-03：Java 14 通过 JEP 359 首次预览 Records",
+        "2020-09：Java 15 通过 JEP 384 第二次预览，支持局部记录类等改进",
+        "2021-03：Java 16 通过 JEP 395 将 Records 纳入正式语言功能"
+      ],
+      "compresses": [
+        "组件列表就是状态声明",
+        "自动生成基于组件的默认方法",
+        "规范构造器可保护不变量",
+        "组件引用 final 不等于深度不可变",
+        "透明数据载体而非任意对象模型"
+      ],
+      "scene": "Java 17 的报表接口可用 record ReportRange(LocalDate start, LocalDate end) 表示查询范围，在紧凑构造器中拒绝空值和倒置日期。若 DTO 有 List 组件，可用 List.copyOf 固定列表结构；若实体需要代理继承或持续修改状态，则另选普通类。",
+      "misconception": "以为 record 就是自动生成 getter 的普通类，或所有内部数据都天然不可变。它的访问器默认以组件名命名，组件字段 final 不能保证引用对象不可变；它也不适合为了减少代码而替换所有有生命周期与身份语义的实体。",
+      "relations": {
+        "related": [
+          {
+            "term": "Sealed Classes",
+            "termZh": "密封类",
+            "note": "可组合使用密封接口与记录类表达有限种数据形态"
+          },
+          {
+            "term": "Design by Contract",
+            "termZh": "契约式设计",
+            "note": "可在规范构造器中检查对象不变量"
+          },
+          {
+            "term": "Value Object",
+            "termZh": "值对象",
+            "note": "record 适合部分值对象，但仍需明确业务语义与不变量"
+          }
+        ],
+        "opposite": []
+      },
+      "sources": [
+        {
+          "title": "Oracle Java SE 17: Record Classes",
+          "url": "https://docs.oracle.com/en/java/javase/17/language/records.html"
+        },
+        {
+          "title": "Oracle: Java Language Changes by Release (Java SE 14–16)",
+          "url": "https://docs.oracle.com/en/java/javase/26/language/java-language-changes-release.html"
+        },
+        {
+          "title": "Oracle: Java SE Specifications (release dates)",
+          "url": "https://docs.oracle.com/javase/specs/"
+        }
+      ]
+    },
+    {
+      "id": "read-your-writes",
+      "term": "Read Your Writes",
+      "termZh": "读己之写",
+      "hook": "自己刚提交的修改，下一次读取不能像没发生过。",
+      "definition": "读己之写（RYW）是一种会话级一致性保证：同一会话中，后续读操作所依赖的副本状态必须包含该会话此前的成功写入。它允许其他会话暂时看到旧状态，也允许读到后来覆盖该数据的更新，因此不等同于全局强一致或读回完全相同的值。",
+      "tags": {
+        "discipline": [
+          "分布式系统",
+          "数据库理论"
+        ],
+        "engineering": [
+          "数据一致性",
+          "数据访问",
+          "接口设计"
+        ],
+        "cognitive": [
+          "不变量思维",
+          "边界思维",
+          "权衡思维"
+        ],
+        "scenario": [
+          "接口设计",
+          "并发更新",
+          "线上排障"
+        ],
+        "level": [
+          "属性"
+        ]
+      },
+      "background": "在弱一致性复制系统中，客户端可能先写一个节点，再读取尚未同步的另一个节点。1994 年 Xerox PARC 的 Bayou 项目研究提出四种会话保证，其中 Read Your Writes 专门处理同一会话看不到自己先前写入的矛盾。",
+      "problem": "用户成功保存偏好后立即刷新页面，读请求被分发到滞后的副本，界面仍显示旧值，用户误认为保存失败并重复提交。系统需要让后续读取至少满足该会话此前写入形成的可见性边界，而不要求所有副本同步完成。",
+      "actors": [
+        "Douglas B. Terry 等研究者：在 1994 年论文中定义四种可独立应用的会话保证",
+        "会话管理器：跟踪写入所需的可见性边界并选择合格副本",
+        "Azure Cosmos DB：在会话一致性中使用分区相关的会话令牌实施版本下限"
+      ],
+      "evolution": [
+        "1994：Terry 等在 PDIS 论文中提出 Read Your Writes 等四种会话保证",
+        "2026-04：Microsoft Learn 更新 Cosmos DB 一致性文档，说明会话令牌用于约束读取版本下限"
+      ],
+      "compresses": [
+        "范围是会话而非所有用户",
+        "后续读包含本会话先前写入",
+        "允许读到其他会话的更新",
+        "版本下限不是固定快照",
+        "不满足保证时等待、改路由或显式失败"
+      ],
+      "scene": "Spring Boot 服务采用 MySQL 读写分离时，更新配置成功后，可让该会话携带可信的写入进度，后续读只选择已追上该进度的副本，否则回源主库或按契约返回不可用。回源范围与缓存路径也要纳入保证，不能仅靠固定时间睡眠。",
+      "misconception": "以为写成功后所有客户端都会立即看到相同数据，或读己之写要求始终读回刚写的原始值。保证只约束有正确会话上下文的后续读取包含先前写入；并发覆盖、会话丢失和共享缓存都需要结合具体一致性契约处理。",
+      "relations": {
+        "related": [
+          {
+            "term": "Eventual Consistency",
+            "termZh": "最终一致性",
+            "note": "最终收敛本身不保证会话立即读到自己的写入"
+          },
+          {
+            "term": "Monotonic Reads",
+            "termZh": "单调读",
+            "note": "独立的会话保证，要求之后的读取不倒退到缺少已观察写入的状态"
+          },
+          {
+            "term": "Multiversion Concurrency Control",
+            "termZh": "多版本并发控制",
+            "note": "事务内版本可见性与跨请求会话保证并非同一问题"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Stale Read",
+            "termZh": "陈旧读",
+            "note": "若遗漏本会话已成功的写入，则违反该保证"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Terry et al.: Session Guarantees for Weakly Consistent Replicated Data (PDIS 1994), §3.1",
+          "url": "https://csis.pace.edu/~marchese/CS865/Papers/SessionGuaranteesPDIS.pdf#page=1"
+        },
+        {
+          "title": "Microsoft Learn: Consistency level choices - Azure Cosmos DB (updated 2026-04-27)",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "term": "ReAct",
+      "termZh": "推理与行动协同",
+      "hook": "像侦探边查边调整假设，不在房间里一次猜到底。",
+      "definition": "ReAct（Reasoning and Acting）是让语言模型交替组织推理与任务行动的协同范式。模型基于已有信息决定下一步行动，工具或环境返回观察结果，再据此更新计划或结束任务。它把工具调用放进可适应新证据的决策闭环，而不是仅生成一次固定答案。",
+      "tags": {
+        "discipline": [
+          "人工智能",
+          "软件工程"
+        ],
+        "engineering": [
+          "AI 工程",
+          "可观测",
+          "可靠性"
+        ],
+        "cognitive": [
+          "反馈闭环",
+          "决策质量",
+          "信号与噪声"
+        ],
+        "scenario": [
+          "智能体设计",
+          "AI 辅助编码",
+          "CI 排障"
+        ],
+        "level": [
+          "方法"
+        ]
+      },
+      "background": "早期研究常分别评估语言模型的推理和行动能力，而仅靠模型参数推理可能产生事实错误，仅执行预先规划的动作也难以处理新情况。Yao 等人在 2022 年提出 ReAct，将语言推理、行动与环境观察交织起来，并在 2023 年 ICLR 发表。",
+      "problem": "编码智能体如果一开始就写出完整修复方案，可能基于错误的项目结构或过期的测试结果继续执行。引入观察反馈后，它可以先读取实际日志、定位候选模块，再根据返回内容调整下一步，而不是盲目执行旧计划。",
+      "actors": [
+        "Shunyu Yao、Jeffrey Zhao 等：提出并评估 ReAct 方法",
+        "Princeton University 与 Google Research：论文研究机构",
+        "智能体运行时：执行允许的行动、返回可信观察并控制权限和停止条件"
+      ],
+      "evolution": [
+        "2022-10：ReAct 论文初版在 arXiv 发布",
+        "2023：论文以会议论文形式发表于 ICLR，覆盖知识问答、事实核查与交互决策等实验"
+      ],
+      "compresses": [
+        "推理决定行动",
+        "行动产生环境观察",
+        "观察修正下一步计划",
+        "外部证据不等于自动正确",
+        "循环需权限、预算和停止条件"
+      ],
+      "scene": "一个 Java CI 排障助手先判断需要读取失败日志，再调用只读工具查到失败测试名，接着检查相关代码与近期变更。它依据证据总结可验证的修复建议；若达到预算、缺少权限或无法区分根因，就停止并报告证据缺口，而非自动扩大操作范围。",
+      "misconception": "以为只要有工具或输出大量思考文字就是 ReAct，或每一步都必须公开模型的内部思考。核心是行动与真实观察对后续决策的反馈；可以只保留简洁的行动理由和证据。工具输出也可能不可信，需独立校验和权限隔离。",
+      "relations": {
+        "related": [
+          {
+            "term": "Tool Use",
+            "termZh": "工具调用",
+            "note": "提供行动能力；ReAct 关注如何把行动结果反馈到下一步"
+          },
+          {
+            "term": "Chain-of-Thought Prompting",
+            "termZh": "思维链提示",
+            "note": "推理可用于指导行动，但单独推理并不引入环境反馈"
+          },
+          {
+            "term": "Prompt Injection",
+            "termZh": "提示词注入",
+            "note": "工具观察可能带入恶意指令，不能当成授权"
+          },
+          {
+            "term": "Context Engineering",
+            "termZh": "上下文工程",
+            "note": "应保留有用观察和状态，限制无效上下文增长"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Closed-Book Generation",
+            "termZh": "闭卷生成",
+            "note": "不与外部环境交互以获得新的观察"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Yao et al.: ReAct: Synergizing Reasoning and Acting in Language Models (arXiv 2022-10-06)",
+          "url": "https://arxiv.org/abs/2210.03629"
+        },
+        {
+          "title": "Yao et al.: ReAct (ICLR 2023 conference paper)",
+          "url": "https://arxiv.org/pdf/2210.03629#page=1"
+        }
+      ]
+    }
+  ]
+}
