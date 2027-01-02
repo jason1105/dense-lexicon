@@ -1,0 +1,286 @@
+{
+  "date": "2027-01-02",
+  "words": [
+    {
+      "id": "savepoint",
+      "term": "Savepoint",
+      "termZh": "保存点",
+      "hook": "像游戏存档，局部失败就退回存档，不必重开整局。",
+      "definition": "保存点是在一个尚未提交的数据库事务中设置的回滚标记。遇到允许局部恢复的错误时，可以撤销标记之后的事务性修改，再继续同一事务；标记之前的修改仍需等待外层事务最终提交。释放保存点只移除回滚标记，并不提交事务。",
+      "tags": {
+        "discipline": [
+          "数据库理论",
+          "软件工程"
+        ],
+        "engineering": [
+          "数据一致性",
+          "数据访问",
+          "可靠性"
+        ],
+        "cognitive": [
+          "失败隔离",
+          "边界思维"
+        ],
+        "scenario": [
+          "并发更新",
+          "代码评审",
+          "接口设计"
+        ],
+        "level": [
+          "机制"
+        ]
+      },
+      "background": "传统事务的整体回滚在多步操作中有时过于粗粒度，而并非每个子操作失败都必须放弃全部工作。关系数据库提供事务内回退标记，Java 1.4 的 JDBC 接口已支持保存点，Spring 在支持的 JDBC 事务管理器中将其用于嵌套传播。",
+      "problem": "一个导入任务既要保存批次主记录，又允许跳过违反约束的可选明细。如果明细失败就回滚整个批次，前面已经完成的合法操作也会丢失；保存点可以在业务允许部分成功时限定撤销范围。",
+      "actors": [
+        "Sun Microsystems：在 Java 1.4 平台提供 JDBC 保存点相关 API",
+        "PostgreSQL Global Development Group：在 PostgreSQL 8.0 引入保存点支持",
+        "Spring Framework：通过 JDBC 保存点实现支持该机制的嵌套事务传播"
+      ],
+      "evolution": [
+        "2002-02：Java 1.4 发布，JDBC 提供 Savepoint 接口",
+        "2005-01：PostgreSQL 8.0 发布，支持保存点和嵌套事务"
+      ],
+      "compresses": [
+        "同一物理事务中的局部回滚",
+        "回退之后仍须最终提交",
+        "保存点释放不等于提交",
+        "外层回滚仍撤销全部事务修改",
+        "外部副作用不随数据库回滚"
+      ],
+      "scene": "Spring Boot 批量导入中，若业务允许某些可选明细失败，可在支持 JDBC 保存点的事务管理器下，用配置为 NESTED 的 TransactionTemplate 包裹每条明细，失败回退后由外层继续处理。提交前核对批次状态；若批次必须原子成功，则不应跳过失败。",
+      "misconception": "以为 NESTED 等同于 REQUIRES_NEW，或回滚保存点会自动撤销已经发送的 HTTP 请求、Redis 写入及 ORM 内存对象变化。保存点不是独立事务，也不是跨资源补偿；具体驱动和事务管理器必须支持，外部效果需另行处理。",
+      "relations": {
+        "related": [
+          {
+            "term": "Saga Pattern",
+            "termZh": "Saga 模式",
+            "note": "跨事务补偿与单事务内部回退是不同机制"
+          },
+          {
+            "term": "Write-Ahead Log",
+            "termZh": "预写日志",
+            "note": "数据库借助日志等机制实现事务恢复"
+          },
+          {
+            "term": "Transaction Propagation",
+            "termZh": "事务传播",
+            "note": "支持的嵌套传播可映射为保存点"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Full Rollback",
+            "termZh": "全量回滚",
+            "note": "撤销整个未提交事务，而不是只撤销保存点之后的修改"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Oracle Java SE 17 API: java.sql.Savepoint",
+          "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/java/sql/Savepoint.html"
+        },
+        {
+          "title": "Sun J2SE 1.4 Specification (2002-02-13)",
+          "url": "https://www.oracle.com/a/tech/docs/j2se-1.4.0.html"
+        },
+        {
+          "title": "PostgreSQL 8.0.0 Released (2005-01-19)",
+          "url": "https://www.postgresql.org/about/news/postgresql-800-released-277/"
+        },
+        {
+          "title": "Spring Framework: Transaction Propagation (PROPAGATION_NESTED)",
+          "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html"
+        }
+      ]
+    },
+    {
+      "id": "hedged-requests",
+      "term": "Hedged Requests",
+      "termZh": "对冲请求",
+      "hook": "首辆车迟迟不到，再叫一辆；先到的那辆载你走。",
+      "definition": "对冲请求是一种降低尾延迟的策略：发出主请求后，若在指定延迟内未得到可用结果，向其他合格副本发出同一逻辑请求的副本，让它们短暂并行竞争，接收符合契约的首个结果并尽量取消其余请求。付出的代价是额外负载与重复执行风险。",
+      "tags": {
+        "discipline": [
+          "分布式系统",
+          "并发计算"
+        ],
+        "engineering": [
+          "性能",
+          "可靠性",
+          "接口设计"
+        ],
+        "cognitive": [
+          "权衡思维",
+          "风险控制"
+        ],
+        "scenario": [
+          "性能排查",
+          "接口设计",
+          "线上排障"
+        ],
+        "level": [
+          "模式"
+        ]
+      },
+      "background": "大型在线服务常将一个用户请求分发到许多机器，少数副本的偶发排队延迟就可能拖慢整个响应。Dean 与 Barroso 在 2013 年的 The Tail at Scale 中系统讨论了对冲请求等技术，后来 gRPC 将其纳入可配置的请求策略。",
+      "problem": "查询平时只需几十毫秒，却偶尔因某个副本的垃圾回收或线程排队耗时数百毫秒。单纯增加整体超时无法改善慢尾，立刻复制每一个请求又可能制造更多拥堵，因此需要在等待与冗余成本之间设定触发条件。",
+      "actors": [
+        "Jeffrey Dean、Luiz André Barroso：在 2013 年论文中描述对冲请求降低尾延迟的方法",
+        "RPC 客户端：控制副本选择、对冲延迟、总截止时间和取消",
+        "gRPC：提供按方法配置的对冲策略与节流控制"
+      ],
+      "evolution": [
+        "2013-02：The Tail at Scale 发表，描述延迟触发的对冲请求",
+        "2023-10：gRPC 官方指南发布对冲配置、节流和服务端退避反馈说明"
+      ],
+      "compresses": [
+        "主请求仍在途时启动备份",
+        "接受符合契约的首个结果",
+        "利用不同副本的延迟差异",
+        "次数、并发、截止时间共同约束",
+        "取消不保证后端未执行",
+        "过载时必须限制额外流量"
+      ],
+      "scene": "一个 Java 查询网关需要从多个满足相同版本要求的只读副本读取产品目录。先请求副本 A，若超过测得的阈值仍未返回，再有条件请求 B；以同一个总 deadline 控制两次尝试，首个合格结果返回后取消另一请求，同时记录 P99、额外流量和后端负载。",
+      "misconception": "以为对冲是普通失败后重试，或者所有写接口都可放心开启。对冲允许两次执行重叠，且取消可能发生在副作用之后；非幂等写入、共享慢依赖和系统过载都可能使它弊大于利。即便只读，也不能为了抢快而放松一致性要求。",
+      "relations": {
+        "related": [
+          {
+            "term": "Tail Latency",
+            "termZh": "尾延迟",
+            "note": "对冲请求是缓解慢尾的一种手段，而非延迟指标本身"
+          },
+          {
+            "term": "Exponential Backoff",
+            "termZh": "指数退避",
+            "note": "退避通常在重试间增加等待，对冲可在首请求尚未结束时启动"
+          },
+          {
+            "term": "Idempotency",
+            "termZh": "幂等性",
+            "note": "重复执行必须考虑业务副作用"
+          },
+          {
+            "term": "Backpressure",
+            "termZh": "背压",
+            "note": "过载时应减少而非盲目放大并行流量"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Single Attempt",
+            "termZh": "单次尝试",
+            "note": "不以额外并行请求换取更短的慢尾"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Dean and Barroso: The Tail at Scale (CACM, February 2013), Hedged requests",
+          "url": "https://barroso.org/publications/TheTailAtScale.pdf#page=4"
+        },
+        {
+          "title": "gRPC: Request Hedging (2023-10-03)",
+          "url": "https://grpc.io/docs/guides/request-hedging/"
+        }
+      ]
+    },
+    {
+      "id": "prompt-chaining",
+      "term": "Prompt Chaining",
+      "termZh": "提示词串联",
+      "hook": "像流水线，每站只做一件事，把合格半成品交给下一站。",
+      "definition": "提示词串联是将复杂任务拆成有明确顺序和输入输出契约的多个模型调用，把上一步生成的内容交给下一步处理，并可在中间设置程序化校验门。它用可检查、可替换的子步骤组织推理工作，适用于可以事先明确流程的任务。",
+      "tags": {
+        "discipline": [
+          "人工智能",
+          "软件工程"
+        ],
+        "engineering": [
+          "AI 工程",
+          "架构",
+          "测试"
+        ],
+        "cognitive": [
+          "渐进思维",
+          "可重复性",
+          "边界思维"
+        ],
+        "scenario": [
+          "AI 辅助编码",
+          "智能体设计",
+          "设计评审"
+        ],
+        "level": [
+          "模式",
+          "方法"
+        ]
+      },
+      "background": "早期大模型应用常用单个长提示同时要求理解、生成和评价，出错时很难定位原因。2021 年 AI Chains 研究把多次模型调用连接为可检查的步骤；2024 年 Anthropic 将 prompt chaining 总结为构建有效智能体系统的基础工作流之一。",
+      "problem": "如果一次要求模型理解业务、生成代码、找缺陷并汇报，很难判断错误来自哪一个环节，也容易在后续推理中延续未经验证的假设。明确阶段产物与校验边界，可以先检查理解再生成方案，减少无效返工。",
+      "actors": [
+        "Tongshuang Wu、Michael Terry、Carrie J. Cai：研究将模型提示串联后的人机交互和可控性",
+        "Anthropic 工程团队：将提示词串联归纳为可预定义的工作流模式",
+        "工作流编排器：负责传递阶段产物、验证输出和停止失败流程"
+      ],
+      "evolution": [
+        "2021-10：AI Chains 论文初版在 arXiv 发布",
+        "2022-03：AI Chains 论文更新至第三版",
+        "2024-12：Anthropic 发布 Building effective agents，介绍提示词串联与中间校验门"
+      ],
+      "compresses": [
+        "任务沿固定步骤逐级变换",
+        "上一步输出是下一步输入",
+        "中间产物可保存和单独检查",
+        "确定性校验可阻断错误传播",
+        "更多调用通常增加延迟和成本",
+        "不必为固定流程引入自治智能体"
+      ],
+      "scene": "Java 接口变更助手可先把需求提炼为结构化契约，校验必填字段与禁止变更的范围后，再由编码模型生成补丁，最后根据真实测试日志生成报告。前置校验失败则停止，不把错误继续交给下一模型；简单改名等小任务可直接用一次调用。",
+      "misconception": "以为把一个长提示拆成很多次调用就一定更准，或者串联就是思维链。串联是多个可独立处理的调用及其数据依赖，不等于模型内部推理过程；拆分不合理会带来错误累积、上下文损失和额外成本，需要用真实评估验证是否划算。",
+      "relations": {
+        "related": [
+          {
+            "term": "Chain-of-Thought Prompting",
+            "termZh": "思维链提示",
+            "note": "侧重推理表达；提示词串联侧重调用间的阶段编排"
+          },
+          {
+            "term": "Structured Outputs",
+            "termZh": "结构化输出",
+            "note": "可作为阶段交接的机器可检验契约"
+          },
+          {
+            "term": "ReAct",
+            "termZh": "推理与行动协同",
+            "note": "ReAct 根据观察决定后续行动，串联通常路径预定"
+          },
+          {
+            "term": "Context Engineering",
+            "termZh": "上下文工程",
+            "note": "各阶段只传递完成子任务所需要的上下文"
+          }
+        ],
+        "opposite": [
+          {
+            "term": "Single-Prompt Workflow",
+            "termZh": "单提示工作流",
+            "note": "复杂任务在一次模型调用中完成"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "Wu, Terry and Cai: AI Chains (arXiv 2021-10-04; v3 2022-03-17)",
+          "url": "https://arxiv.org/abs/2110.01691"
+        },
+        {
+          "title": "Anthropic: Building effective agents (2024-12-19), Workflow: Prompt chaining",
+          "url": "https://www.anthropic.com/research/building-effective-agents"
+        }
+      ]
+    }
+  ]
+}
